@@ -165,3 +165,48 @@ LEFT JOIN name_normalization_review r
 --   compositions.composer_id / compositions.arranger_id FKs
 --
 -- Do not apply Phase B until the application has explicit compatibility support.
+-- ------------------------------------------------------------
+-- PHASE B PROPOSAL: composer/arranger life dates
+-- ------------------------------------------------------------
+-- Status: PROPOSAL ONLY (commented out, same gating as the rest of Phase B).
+--
+-- Life dates belong on the normalized entity rows, not on `compositions`, so each
+-- person's dates are stored once. They are therefore introduced together with the
+-- `composers` / `arrangers` tables above rather than as a Phase A change.
+--
+-- Design choices:
+--   * Years, not full dates: program credits normally read "(1854-1932)", and most
+--     catalog sources only give a year. Nullable = unknown. Living people: death_year NULL.
+--   * `life_dates_note` covers cases a year pair cannot express ("c. 1685", "fl. 1720").
+--   * CHECK keeps obviously bad data out (death before birth).
+--   * Display string is derived in code, e.g. "Sousa, John Philip (1854-1932)".
+--
+-- CREATE TABLE IF NOT EXISTS `composers` (
+--   `id` int(11) NOT NULL AUTO_INCREMENT,
+--   `name_normalized` varchar(255) NOT NULL COMMENT 'Canonical form, Last, First Middle (matches name_aliases.canonical_name)',
+--   `name_display` varchar(255) DEFAULT NULL COMMENT 'Program display form, First Middle Last',
+--   `birth_year` smallint(6) DEFAULT NULL,
+--   `death_year` smallint(6) DEFAULT NULL COMMENT 'NULL = living or unknown',
+--   `life_dates_note` varchar(64) DEFAULT NULL COMMENT 'Free text for approximate dates, e.g. c. 1685',
+--   `created_date` timestamp NOT NULL DEFAULT current_timestamp(),
+--   `last_update` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+--   PRIMARY KEY (`id`),
+--   UNIQUE KEY `uq_composer_name` (`name_normalized`),
+--   CONSTRAINT `chk_composer_life` CHECK (`death_year` IS NULL OR `birth_year` IS NULL OR `death_year` >= `birth_year`)
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+--
+-- CREATE TABLE IF NOT EXISTS `arrangers` LIKE `composers`;  -- identical shape; rename the check constraint if the server requires unique names
+--
+-- Backfill names from the (already Phase A-normalized) text columns; dates stay NULL
+-- until a librarian fills them in:
+-- INSERT IGNORE INTO `composers` (`name_normalized`)
+--   SELECT DISTINCT TRIM(composer) FROM compositions WHERE composer IS NOT NULL AND TRIM(composer) <> '';
+-- INSERT IGNORE INTO `arrangers` (`name_normalized`)
+--   SELECT DISTINCT TRIM(arranger) FROM compositions WHERE arranger IS NOT NULL AND TRIM(arranger) <> '';
+--
+-- Example data entry:
+-- UPDATE `composers` SET birth_year = 1854, death_year = 1932 WHERE name_normalized = 'Sousa, John Philip';
+--
+-- Follow-ups once applied (not part of this change): add compositions.composer_id /
+-- arranger_id FKs per the notes above, then have fetch_program_export.php emit
+-- composer_life / arranger_life alongside the existing name fields.

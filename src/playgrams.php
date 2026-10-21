@@ -36,6 +36,9 @@
                 <button type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" id="delete" class="btn btn-danger delete_data" disabled>Delete</button>
                 <a href="/playgram_builder" class="btn btn-warning">Add</a>
 <?php endif; ?>
+<?php if($u_librarian || $u_admin) : ?>
+                <button type="button" id="export_program" class="btn btn-outline-secondary" disabled>Export program</button>
+<?php endif; ?>
             </div>
         </div><!-- right button -->
         <div id="playgram_table">
@@ -213,7 +216,7 @@ $(document).ready(function(){
     // Enable the view, edit and delete buttons, and get the playgram ID when a table row is clicked
     $(document).on('click', '#playgram_table tbody tr', function(){
         $(this).find('input[type="radio"]').prop('checked',true);
-        $('#view, #edit, #delete, #sort, #edit_builder').prop('disabled',false);
+        $('#view, #edit, #delete, #sort, #edit_builder, #export_program').prop('disabled',false);
         id_playgram = $(this).data('id'); // data-id attribute
     });
     $('#editModal').modal({
@@ -281,6 +284,11 @@ $(document).ready(function(){
     $('#sort').click(function() {
         if (id_playgram !== null) {
             window.location.href = '/playgramsorderlist?id=' + encodeURIComponent(id_playgram);
+        }
+    });
+    $('#export_program').click(function() {
+        if (id_playgram !== null) {
+            window.open('/index.php?action=fetch_program_export&format=text&id_playgram=' + encodeURIComponent(id_playgram), '_blank');
         }
     });
     $('#edit_builder').click(function() {
@@ -371,7 +379,7 @@ $(document).ready(function(){
             // Also select the radio button in that row if found
             if (clicked_id) {
                 $row.find('input[type="radio"]').prop('checked', true);
-                $('#view, #edit, #delete, #sort, #edit_builder').prop('disabled', false);
+                $('#view, #edit, #delete, #sort, #edit_builder, #export_program').prop('disabled', false);
                 id_playgram = clicked_id; // Update the global variable
             }
         }

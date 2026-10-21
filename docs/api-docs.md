@@ -61,7 +61,7 @@ Implemented in `src/includes/fetch_program_export.php` and reached through the f
 }
 ```
 
-The stored fields (`title`, `composer`, `arranger`, `date`) keep the library's sort form ("Suppé, Franz von", "Rhapsody, A"). The `*_display` fields give the printed reading form ("Franz von Suppé", "A Rhapsody"); `arranger_display` is surname only, and each concert also has `date_display` ("Saturday, October 24"). `items` are ordered by `comp_order`. `program_notes` is the composition's `comments` field. Concerts are ordered by date.
+The stored fields (`title`, `composer`, `arranger`, `date`) keep the library's sort form ("Suppé, Franz von", "Rhapsody, A"). The `*_display` fields give the printed reading form ("Franz von Suppé", "A Rhapsody"); `arranger_display` is surname only, and each concert also has `date_display` ("Saturday, October 24"). `items` are ordered by `comp_order`. `program_notes` is the composition's `performance_notes` field. Concerts are ordered by date.
 
 **Text response**
 

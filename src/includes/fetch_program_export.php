@@ -76,7 +76,7 @@ mysqli_stmt_close($stmt);
 
 // Items
 $stmt = mysqli_prepare($f_link, "SELECT pi.comp_order, c.catalog_number, c.name, c.composer, c.arranger,
-        c.editor, c.duration, c.description, c.comments
+        c.editor, c.duration, c.description, c.performance_notes
     FROM playgram_items pi
     JOIN compositions c ON pi.catalog_number = c.catalog_number
     WHERE pi.id_playgram = ?
@@ -99,7 +99,7 @@ while ($row = mysqli_fetch_assoc($res)) {
         'duration_seconds' => $row['duration'] === null ? null : (int)$row['duration'],
         'duration' => $row['duration'] === null ? null : gmdate('H:i:s', (int)$row['duration']),
         'description' => $row['description'],
-        'program_notes' => $row['comments'],
+        'program_notes' => $row['performance_notes'],
     ];
 }
 mysqli_stmt_close($stmt);

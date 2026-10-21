@@ -285,7 +285,7 @@ ferror_log("RUNNING compositions.php");
                         </div>
                         <div class="row">
                             <div class="col-12">
-                                <!-- comments (4096 characters)  'Comments about the piece, liner notes' -->
+                                <!-- comments (4096 characters)  'Private library comments about the piece' -->
                                 <label for="comments" class="col-form-label">Comments</label>
                                 <textarea class="form-control" id="comments" name="comments" rows="3" maxlength="4096"></textarea>
                                 <small id="commentsHelp" class="form-text text-muted">Library comments about this piece, not public.</small>
@@ -293,7 +293,7 @@ ferror_log("RUNNING compositions.php");
                         </div>
                         <div class="row">
                             <div class="col-12">
-                                <!-- performance_notes (4096 characters)  'Performance notes, or program notes' -->
+                                <!-- performance_notes (4096 characters)  'Performance (liner) notes, printed in programs' -->
                                 <label for="performance_notes" class="col-form-label">Performance notes</label>
                                 <textarea class="form-control" id="performance_notes" name="performance_notes" rows="3" maxlength="4096"></textarea>
                                 <small id="performance_notesHelp" class="form-text text-muted">Performance notes, or "liner notes".</small>

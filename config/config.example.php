@@ -152,6 +152,42 @@ if (!defined('ORGMAIL'))        define('ORGMAIL', 'librarian@musicLibraryDB.com'
 if (!defined('ORGHOME'))        define('ORGHOME', 'http://musiclibrary.local/');
 if (!defined('ORGRECORDINGS'))  define('ORGRECORDINGS', 'http://musiclibrary.local/files/recordings/');
 
+// ============================================================================
+// OUTBOUND EMAIL (SMTP) SETTINGS
+// ============================================================================
+// By default the application sends mail with PHP's built-in mail() function,
+// which matches the original behavior. On shared hosting this often fails for
+// Gmail/Outlook recipients because the message is sent as the hosting account
+// and does not pass the From domain's SPF/DKIM/DMARC checks - so it is silently
+// dropped and the recipient never sees it.
+//
+// To fix this, send through an authenticated SMTP server instead. Set
+// MAIL_SMTP_HOST (and the related values) below and the app will use SMTP via
+// PHPMailer. Leave MAIL_SMTP_HOST empty to keep using mail().
+//
+// These values live in this file (NOT the database /settings page) because the
+// SMTP password is a secret and must not be exposed through the web UI.
+//
+// Examples:
+//   Gmail / Google Workspace (use an App Password, not your login password):
+//     MAIL_SMTP_HOST='smtp.gmail.com'  PORT=587  ENCRYPTION='tls'
+//   Microsoft 365:
+//     MAIL_SMTP_HOST='smtp.office365.com'  PORT=587  ENCRYPTION='tls'
+//   Mailgun:
+//     MAIL_SMTP_HOST='smtp.mailgun.org'  PORT=587  ENCRYPTION='tls'
+//
+// NOTE: PHPMailer must be installed (run: composer install --no-dev). The
+//       From address/name are taken from ORGMAIL and ORGNAME above. Many
+//       providers (e.g. Gmail) require the From address to match, or be an
+//       authorized alias of, MAIL_SMTP_USERNAME.
+
+if (!defined('MAIL_SMTP_HOST'))       define('MAIL_SMTP_HOST', '');          // e.g. 'smtp.gmail.com' (empty = use mail())
+if (!defined('MAIL_SMTP_PORT'))       define('MAIL_SMTP_PORT', 587);         // 587 for TLS, 465 for SSL, 25 for none
+if (!defined('MAIL_SMTP_ENCRYPTION')) define('MAIL_SMTP_ENCRYPTION', 'tls'); // 'tls', 'ssl', or 'none'
+if (!defined('MAIL_SMTP_AUTH'))       define('MAIL_SMTP_AUTH', true);        // false only for relays that require no login
+if (!defined('MAIL_SMTP_USERNAME'))   define('MAIL_SMTP_USERNAME', '');      // SMTP login (often the full email address)
+if (!defined('MAIL_SMTP_PASSWORD'))   define('MAIL_SMTP_PASSWORD', '');      // SMTP password / app password
+
 // System settings
 if (!defined('DOWNLOAD_TOKEN_EXPIRY_DAYS')) define('DOWNLOAD_TOKEN_EXPIRY_DAYS', 5);
 if (!defined('REGION'))         define('REGION', 'HOME');

@@ -197,6 +197,96 @@ function f_mailMessageIdDomain() {
     return $host !== '' ? $host : 'localhost.localdomain';
 }
 
+/**
+ * Returns true when outbound SMTP is configured (MAIL_SMTP_HOST is set).
+ * When false, f_sendEmail() uses PHP's built-in mail() function.
+ */
+function f_smtpConfigured() {
+    return defined('MAIL_SMTP_HOST') && trim((string) MAIL_SMTP_HOST) !== '';
+}
+
+/**
+ * Sends a message through an authenticated SMTP server using PHPMailer.
+ * All sender/recipient values are validated by the caller (f_sendEmail).
+ * Returns true on success, false on failure (and logs the reason).
+ */
+function f_sendEmailSmtp(array $mail) {
+    if (!class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
+        $autoload = __DIR__ . '/../../vendor/autoload.php';
+        if (is_file($autoload)) {
+            require_once $autoload;
+        }
+    }
+    if (!class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
+        ferror_log('Email send failed: SMTP configured but PHPMailer is not installed (run "composer install")', FERROR_LOG_ERROR);
+        return false;
+    }
+
+    $context = $mail['context'] ?? 'app';
+    $actor = $mail['actor'] ?? 'system';
+    $to = $mail['to'];
+    $subject = $mail['subject'];
+    $from = $mail['from'];
+
+    $mailer = new \PHPMailer\PHPMailer\PHPMailer(true);
+    try {
+        $mailer->isSMTP();
+        $mailer->Host = trim((string) MAIL_SMTP_HOST);
+        $mailer->Port = defined('MAIL_SMTP_PORT') ? (int) MAIL_SMTP_PORT : 587;
+
+        $encryption = defined('MAIL_SMTP_ENCRYPTION') ? strtolower(trim((string) MAIL_SMTP_ENCRYPTION)) : 'tls';
+        if ($encryption === 'ssl') {
+            $mailer->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+        } elseif ($encryption === 'tls') {
+            $mailer->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        } else {
+            $mailer->SMTPSecure = '';
+            $mailer->SMTPAutoTLS = false;
+        }
+
+        $mailer->SMTPAuth = defined('MAIL_SMTP_AUTH') ? (bool) MAIL_SMTP_AUTH : true;
+        if ($mailer->SMTPAuth) {
+            $mailer->Username = defined('MAIL_SMTP_USERNAME') ? (string) MAIL_SMTP_USERNAME : '';
+            $mailer->Password = defined('MAIL_SMTP_PASSWORD') ? (string) MAIL_SMTP_PASSWORD : '';
+        }
+
+        $mailer->CharSet = \PHPMailer\PHPMailer\PHPMailer::CHARSET_UTF8;
+        $mailer->XMailer = ' '; // suppress default X-Mailer header
+        if (!empty($mail['messageId'])) {
+            $mailer->MessageID = $mail['messageId'];
+        }
+
+        $mailer->setFrom($from, (string) ($mail['fromName'] ?? ''));
+        $mailer->Sender = $from; // envelope sender (-f equivalent) so bounces are routed correctly
+        $mailer->addAddress($to);
+        if (!empty($mail['replyTo'])) {
+            $mailer->addReplyTo($mail['replyTo']);
+        }
+
+        $mailer->addCustomHeader('X-Auto-Response-Suppress', 'All');
+        $mailer->Subject = $subject;
+        if (!empty($mail['isHtml'])) {
+            $mailer->isHTML(true);
+            $mailer->Body = $mail['message'];
+            $mailer->AltBody = trim(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>'], "\n", $mail['message'])));
+        } else {
+            $mailer->isHTML(false);
+            $mailer->Body = $mail['message'];
+        }
+
+        $mailer->send();
+    } catch (\PHPMailer\PHPMailer\Exception $e) {
+        ferror_log('Email send failed context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . ' transport=smtp error=' . $mailer->ErrorInfo, FERROR_LOG_WARN);
+        return false;
+    } catch (Throwable $e) {
+        ferror_log('Email send failed context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . ' transport=smtp error=' . $e->getMessage(), FERROR_LOG_WARN);
+        return false;
+    }
+
+    ferror_log('Email sent context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . ' from=' . $from . ' transport=smtp', FERROR_LOG_INFO);
+    return true;
+}
+
 function f_sendEmail($to, $subject, $message, $options = []) {
     $to = trim((string) $to);
     $subject = f_mailHeaderSafe($subject);
@@ -253,7 +343,8 @@ function f_sendEmail($to, $subject, $message, $options = []) {
     } catch (Throwable $e) {
         $messageIdLeft = uniqid('', true);
     }
-    $headers[] = 'Message-ID: <' . $messageIdLeft . '@' . f_mailMessageIdDomain() . '>';
+    $messageId = '<' . $messageIdLeft . '@' . f_mailMessageIdDomain() . '>';
+    $headers[] = 'Message-ID: ' . $messageId;
     $headers[] = 'X-Mailer: PHP/' . phpversion();
     $headers[] = 'X-Auto-Response-Suppress: All';
 
@@ -263,6 +354,24 @@ function f_sendEmail($to, $subject, $message, $options = []) {
         $headers[] = 'Content-Type: text/plain; charset=UTF-8';
     }
     $headers[] = 'Content-Transfer-Encoding: 8bit';
+
+    // If SMTP is configured, send via PHPMailer instead of mail(). This is
+    // required for reliable delivery to Gmail/Outlook from shared hosting,
+    // where mail() cannot satisfy the From domain's SPF/DKIM/DMARC checks.
+    if (f_smtpConfigured()) {
+        return f_sendEmailSmtp([
+            'to' => $to,
+            'subject' => $subject,
+            'message' => (string) $message,
+            'from' => $from,
+            'fromName' => $fromName,
+            'replyTo' => $replyTo,
+            'isHtml' => $isHtml,
+            'messageId' => $messageId,
+            'context' => $context,
+            'actor' => $actor,
+        ]);
+    }
 
     $additionalParams = '-f ' . escapeshellarg($from);
     $phpWarning = null;
@@ -279,10 +388,10 @@ function f_sendEmail($to, $subject, $message, $options = []) {
 
     if (!$sent) {
         $warn = $phpWarning ? (' warning=' . $phpWarning) : '';
-        ferror_log('Email send failed context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . $warn, FERROR_LOG_WARN);
+        ferror_log('Email send failed context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . ' transport=mail' . $warn, FERROR_LOG_WARN);
         return false;
     }
 
-    ferror_log('Email sent context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . ' from=' . $from, FERROR_LOG_INFO);
+    ferror_log('Email sent context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . ' from=' . $from . ' transport=mail', FERROR_LOG_INFO);
     return true;
 }

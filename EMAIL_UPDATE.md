@@ -257,6 +257,56 @@ Initial testing of the delivery hardening changes has been completed:
 
 ---
 
+## 4) Optional SMTP transport via PHPMailer (November 1, 2026)
+
+### Why this was needed
+
+Even with sender-domain alignment, plain `mail()` from shared hosting still gets
+dropped by Gmail/Outlook when the From domain's mail is hosted elsewhere: the
+message is injected as the hosting account and cannot satisfy the From domain's
+SPF/DKIM/DMARC. Those recipients never see the message. The fix is to send
+through an authenticated SMTP server that is permitted to send for the domain.
+
+### What was changed
+
+- **`mail()` remains the default.** With no SMTP settings, behavior is identical
+  to before (including the `-f` envelope sender added in the hardening pass).
+- **Added optional SMTP settings** (in `config/config.php`, not the database
+  `/settings` page, because the password is a secret): `MAIL_SMTP_HOST`,
+  `MAIL_SMTP_PORT`, `MAIL_SMTP_ENCRYPTION` (`tls`/`ssl`/`none`), `MAIL_SMTP_AUTH`,
+  `MAIL_SMTP_USERNAME`, `MAIL_SMTP_PASSWORD`. If `MAIL_SMTP_HOST` is set, mail is
+  sent via SMTP; otherwise it falls back to `mail()`.
+- **Single choke point unchanged.** `f_sendEmail()` now dispatches to a new
+  `f_sendEmailSmtp()` helper (PHPMailer) when `f_smtpConfigured()` is true. No
+  call sites changed — all five senders automatically use SMTP once configured.
+- **From / Reply-To / envelope sender** are preserved: From uses `ORGMAIL` /
+  `ORGNAME`, the envelope sender is set (PHPMailer `Sender`), and cross-domain
+  user addresses continue to land as Reply-To (handled in `f_sendEmail`).
+- **Dependency:** `phpmailer/phpmailer` added via Composer. Production installs
+  must run `composer install --no-dev` for SMTP to be available; if PHPMailer is
+  missing while SMTP is configured, the send fails loudly with a logged error
+  rather than silently reverting to `mail()`.
+- **Logging** now tags each attempt with `transport=mail` or `transport=smtp`.
+
+### Provider examples
+
+- Gmail / Google Workspace: `smtp.gmail.com:587`, `tls`, App Password as the
+  password (the From address must be the account or an authorized alias).
+- Microsoft 365: `smtp.office365.com:587`, `tls`.
+- Mailgun: `smtp.mailgun.org:587`, `tls`.
+- Self-hosted Postfix: your host/port and credentials.
+
+### Testing & validation
+
+- Verified `f_smtpConfigured()` returns false for an empty host (so `mail()` is
+  used) and true when a host is set.
+- Verified `f_sendEmail()` routes through PHPMailer when a host is configured,
+  autoloading PHPMailer from `vendor/` with no call-site changes.
+- Verified SMTP failures (unreachable host) return `false` and are logged with
+  `transport=smtp` instead of throwing.
+
+---
+
 ## Files changed during this work
 
 - src/includes/functions.php
@@ -265,4 +315,7 @@ Initial testing of the delivery hardening changes has been completed:
 - src/includes/password_reset.php
 - src/login_reset.php
 - scripts/parts_resender.php
+- config/config.example.php
+- config/config.php (local install; gitignored)
+- composer.json / composer.lock (added phpmailer/phpmailer)
 - EMAIL_UPDATE.md

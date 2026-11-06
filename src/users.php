@@ -49,6 +49,7 @@
                         <th>User</th>
                         <th>Librarian</th>
                         <th>Admin</th>
+                        <th>Last logged in</th>
                     </tr>
                     </thead>
                     <tbody>';
@@ -64,6 +65,11 @@
             $isAdmin = (strpos($roles, 'administrator') !== FALSE ? "Yes" : "No");
             $isLibrarian = (strpos($roles, 'librarian') !== FALSE ? "Yes" : "No");
             $isUser = (strpos($roles, 'user') !== FALSE ? "Yes" : "No");
+            $lastLoginAt = $rowList['last_login_at'] ?? null;
+            $lastLogin = 'Never';
+            if ($lastLoginAt) {
+                $lastLogin = date('M j, Y g:i A', strtotime($lastLoginAt));
+            }
             echo '<tr data-id="'. $id_user .'">
                         <td><input type="radio" name="user_select" value="'.$id_user.'" class="form-check-input select-radio"></td>
                         <td>'.$id_user.'<input type="hidden" name="id_user[]" value="'. $id_user .'"></td>
@@ -73,6 +79,7 @@
                         <td>'.$isUser.'</td>
                         <td>'.$isLibrarian.'</td>
                         <td>'.$isAdmin.'</td>
+                        <td>'.$lastLogin.'</td>
                     </tr>
                     ';
         }

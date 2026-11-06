@@ -859,6 +859,7 @@ CREATE TABLE `users` (
   `name` varchar(255) DEFAULT NULL COMMENT 'Real name',
   `address` varchar(255) DEFAULT NULL COMMENT 'Users e-mail address',
   `roles` varchar(255) DEFAULT NULL COMMENT 'Text field containing roles',
+  `last_login_at` datetime DEFAULT NULL COMMENT 'When the user last successfully signed in',
   PRIMARY KEY (`id_users`)
 ) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci COMMENT='This table keeps users.';
 /*!40101 SET character_set_client = @saved_cs_client */;

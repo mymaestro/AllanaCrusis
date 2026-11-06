@@ -27,6 +27,16 @@ if(isset($_POST["username"]) && isset($_POST["password"])) {
                 mysqli_stmt_bind_result($stmt, $username, $hashed_password, $roles);
                 if (mysqli_stmt_fetch($stmt)) {
                     if (password_verify($password, $hashed_password)) {
+                        $update_stmt = mysqli_prepare($f_link, "UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE username = ?");
+                        if ($update_stmt) {
+                            mysqli_stmt_bind_param($update_stmt, "s", $username);
+                            if (!mysqli_stmt_execute($update_stmt)) {
+                                ferror_log("Failed to update last login timestamp for " . $username, FERROR_LOG_ERROR);
+                            }
+                            mysqli_stmt_close($update_stmt);
+                        } else {
+                            ferror_log("Failed to prepare last login timestamp update for " . $username, FERROR_LOG_ERROR);
+                        }
                         /* Password is correct, so save the username to the session */
                         $_SESSION['username'] = $username;
                         $_SESSION['roles'] = $roles;

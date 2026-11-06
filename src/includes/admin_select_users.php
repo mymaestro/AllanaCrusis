@@ -27,6 +27,12 @@ if (isset($_POST["id_users"])) {
                 <td>'.$rowList["address"].'</td>
             </tr>
             <tr>
+                <td><label>Last logged in</label></td>
+                <td>'.($rowList["last_login_at"]
+                    ? htmlspecialchars(date('M j, Y g:i A', strtotime($rowList["last_login_at"])))
+                    : 'Never').'</td>
+            </tr>
+            <tr>
                 <td><label>Roles</label></td>
                 <td>
                     <div class="form-check form-check-inline">

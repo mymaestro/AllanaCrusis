@@ -157,7 +157,7 @@ ferror_log("What is catalog_number? " . (isset($catalog_number) ? $catalog_numbe
                                     </div>
                                     <div class="col-md-3">
                                         <!-- How many pages -->
-                                        <input type="number" class="form-control" id="page_count" name="page_count" aria-label="Page count" min="1" max="99" required />
+                                        <input type="number" class="form-control" id="page_count" name="page_count" aria-label="Page count" min="1" max="99" value="1" required />
                                     </div>
                                     <div class="col-md-3">
                                         <!-- Request paper size -->
@@ -192,13 +192,13 @@ ferror_log("What is catalog_number? " . (isset($catalog_number) ? $catalog_numbe
                                         <label class="col-form-label">Originals count*</label>
                                     </div>
                                     <div class="col-md-3">
-                                        <input type="number" class="form-control" id="originals_count" name="originals_count" min="0" max="999" required />
+                                        <input type="number" class="form-control" id="originals_count" name="originals_count" min="0" max="999" value="1" required />
                                     </div>
                                     <div class="col-md-3">
                                         <label class="col-form-label">Copies count*</label>
                                     </div>
                                     <div class="col-md-4">
-                                        <input type="number" class="form-control" id="copies_count" name="copies_count" min="0" max="999" required />
+                                        <input type="number" class="form-control" id="copies_count" name="copies_count" min="0" max="999" value="0" required />
                                     </div>
                                 </div>
                                 <div class="row">

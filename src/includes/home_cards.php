@@ -67,7 +67,7 @@ const HOME_CARDS = [
     ],
     [
         'group' => 'up_next', 'label' => 'See the program',
-        'blurb' => '{concert_date} at {venue}',
+        'blurb' => 'What we are playing',
         'icon'  => 'fas fa-calendar-day',
         'url'   => '/concerts',
         'roles' => ['guest', 'user'], 'needs' => 'next_concert',
@@ -105,6 +105,12 @@ const HOME_CARDS = [
         'group' => 'discover', 'label' => 'Listen to recordings',
         'blurb' => 'Performances from our concerts',
         'icon'  => 'fas fa-headphones', 'url' => '/recordings',
+        'roles' => ['guest', 'user'],
+    ],
+    [
+        'group' => 'discover', 'label' => 'Library statistics',
+        'blurb' => 'What we have and what we play',
+        'icon'  => 'fas fa-chart-bar', 'url' => '/statistics',
         'roles' => ['guest', 'user'],
     ],
 
@@ -183,7 +189,7 @@ const HOME_CARDS = [
     ],
     [
         'group' => 'support', 'label' => 'Library statistics',
-        'blurb' => 'Counts and charts formerly on this page',
+        'blurb' => 'Counts and charts for the whole library',
         'icon'  => 'fas fa-chart-bar', 'url' => '/statistics',   // TODO: new page from home.php's stats
         'roles' => ['librarian', 'administrator'],
     ],

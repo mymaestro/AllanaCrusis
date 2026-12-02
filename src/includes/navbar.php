@@ -18,6 +18,7 @@
                         <li><a class="dropdown-item" href="/parts"><i class="fas fa-puzzle-piece"></i> Parts</a></li>
                         <li><a class="dropdown-item" href="/recordings"><i class="fas fa-microphone"></i> Recordings</a></li>
                         <li><a class="dropdown-item" href="/reports"><i class="fas fa-chart-line"></i> Reports</a></li>
+                        <li><a class="dropdown-item" href="/statistics"><i class="fas fa-chart-bar"></i> Statistics</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="/ensembles"><i class="fas fa-users"></i> Ensembles</a></li>
                         <li><a class="dropdown-item" href="/instruments"><i class="fas fa-guitar"></i> Instruments</a></li>

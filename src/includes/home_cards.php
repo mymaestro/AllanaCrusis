@@ -54,11 +54,11 @@ const HOME_CARDS = [
         'roles' => ['librarian', 'administrator'], 'needs' => 'next_program',
     ],
     [
-        'group' => 'up_next', 'label' => 'Distribute parts',
-        'blurb' => 'Build section packets for {concert_title}',
+        'group' => 'up_next', 'label' => 'Deliver parts',
+        'blurb' => 'Send section download links for {concert_title}',
         'icon'  => 'fas fa-share-square',
-        'url'   => '/part_distribution?id_playgram={id_playgram}',
-        'roles' => ['librarian', 'administrator'], 'needs' => 'next_program',
+        'url'   => '/part_delivery?id_playgram={id_playgram}',
+        'roles' => ['librarian'], 'needs' => 'next_program',   // part_delivery admits librarians (not admin-only)
     ],
     [
         'group' => 'up_next', 'label' => 'Export the concert program',
@@ -145,16 +145,10 @@ const HOME_CARDS = [
 
     // ---- Prepare and distribute music -----------------------------------
     [
-        'group' => 'distribute', 'label' => 'Build a section distribution',
-        'blurb' => 'Packets of parts for each section',
-        'icon'  => 'fas fa-share-square', 'url' => '/part_distribution',
-        'roles' => ['librarian', 'administrator'],
-    ],
-    [
-        'group' => 'distribute', 'label' => 'Part delivery',
-        'blurb' => 'Download links sent to members',
-        'icon'  => 'fas fa-truck', 'url' => '/part_delivery',
-        'roles' => ['librarian', 'administrator'],
+        'group' => 'distribute', 'label' => 'Deliver parts by section',
+        'blurb' => 'ZIPs of section parts with emailed download links',
+        'icon'  => 'fas fa-share-square', 'url' => '/part_delivery',
+        'roles' => ['librarian'],   // part_delivery admits librarians (not admin-only)
     ],
     [
         'group' => 'distribute', 'label' => 'Sections and instruments',

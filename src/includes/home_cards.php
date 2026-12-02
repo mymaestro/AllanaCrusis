@@ -15,12 +15,21 @@
  *   roles    Who sees it: 'guest' (not logged in), 'user', 'librarian',
  *            'administrator'. Listed explicitly — no implied hierarchy,
  *            matching how roles are stored today.
- *   needs    Optional context key that must exist, e.g. 'next_concert'.
+ *   needs    Optional context key that must exist, e.g. 'next_program'.
  *            The card is hidden when that context is missing.
+ *   unless   Optional context key that hides the card when it exists.
  *
- * Context (built by home_card_context()):
- *   next_concert  Nearest concert with performance_date >= today
- *   last_concert  Most recent concert in the past HOME_RECENT_DAYS days
+ * Context (built by home_card_context()), keyed on each playgram's
+ * "first performance date" (playgrams.performance_date), so it works
+ * whether or not concerts are entered:
+ *   next_program   Enabled playgram with the nearest date on or after today
+ *   last_program   Enabled playgram dated within the past HOME_RECENT_DAYS
+ *   last_concert   A concerts row exists for last_program (recordings
+ *                  attach to concerts, so this decides where that card goes)
+ *
+ * "Today" is the band's local date: ORGTIMEZONE if defined, otherwise PHP's
+ * default time zone. Using PHP rather than the database's CURDATE() keeps
+ * concert night from rolling over early on a UTC-clocked server.
  */
 
 const HOME_RECENT_DAYS = 21;
@@ -36,43 +45,50 @@ const HOME_GROUPS = [
 ];
 
 const HOME_CARDS = [
-    // ---- Up next: shown when a concert is scheduled -------------------
+    // ---- Up next: shown when a program has an upcoming date -------------
     [
         'group' => 'up_next', 'label' => 'Review the program',
         'blurb' => 'Order and pieces for {concert_title}',
         'icon'  => 'fas fa-list-ol',
         'url'   => '/playgram_builder?id={id_playgram}',
-        'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
+        'roles' => ['librarian', 'administrator'], 'needs' => 'next_program',
     ],
     [
         'group' => 'up_next', 'label' => 'Distribute parts',
         'blurb' => 'Build section packets for {concert_title}',
         'icon'  => 'fas fa-share-square',
         'url'   => '/part_distribution?id_playgram={id_playgram}',
-        'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
+        'roles' => ['librarian', 'administrator'], 'needs' => 'next_program',
     ],
     [
         'group' => 'up_next', 'label' => 'Export the concert program',
         'blurb' => 'Repertoire, credits, and notes for the printed program',
         'icon'  => 'fas fa-file-export',
         'url'   => '/index.php?action=fetch_program_export&format=text&id_playgram={id_playgram}',
-        'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
+        'roles' => ['librarian', 'administrator'], 'needs' => 'next_program',
     ],
     [
         'group' => 'up_next', 'label' => 'See the program',
         'blurb' => 'What we are playing',
         'icon'  => 'fas fa-calendar-day',
-        'url'   => '/concerts',
-        'roles' => ['guest', 'user'], 'needs' => 'next_concert',
+        'url'   => '/playgrams',
+        'roles' => ['guest', 'user'], 'needs' => 'next_program',
     ],
 
     // ---- Just performed: the follow-up chores after a concert -----------
     [
         'group' => 'just_played', 'label' => 'Add concert recordings',
-        'blurb' => 'Upload audio from {last_concert_date}',
+        'blurb' => 'Upload audio from {last_date}',
         'icon'  => 'fas fa-microphone',
         'url'   => '/concert_recordings?id_concert={last_id_concert}',
         'roles' => ['librarian', 'administrator'], 'needs' => 'last_concert',
+    ],
+    [
+        'group' => 'just_played', 'label' => 'Add the concert, then recordings',
+        'blurb' => 'Recordings attach to a concert date and venue',
+        'icon'  => 'fas fa-microphone',
+        'url'   => '/concerts',
+        'roles' => ['librarian', 'administrator'], 'needs' => 'last_program', 'unless' => 'last_concert',
     ],
 
     // ---- Explore: guests and musicians ----------------------------------
@@ -215,30 +231,69 @@ function home_visitor_roles(): array
     return $roles ?: ['guest'];
 }
 
-/** Next concert and recent concert, as placeholder values for card text/urls. */
+/** The band's local "today" as Y-m-d. */
+function home_today(): string
+{
+    $tz = defined('ORGTIMEZONE') ? ORGTIMEZONE : date_default_timezone_get();
+    try {
+        return (new DateTimeImmutable('now', new DateTimeZone($tz)))->format('Y-m-d');
+    } catch (Exception $e) {
+        return date('Y-m-d');
+    }
+}
+
+/** Upcoming and recent programs, as placeholder values for card text/urls. */
 function home_card_context($f_link): array
 {
-    $ctx = [];
-    $sql = "SELECT c.id_concert, c.id_playgram, c.performance_date, c.venue, p.name AS playgram_name
-            FROM concerts c JOIN playgrams p ON p.id_playgram = c.id_playgram
-            WHERE c.performance_date >= CURDATE()
-            ORDER BY c.performance_date ASC LIMIT 1";
-    if (($res = mysqli_query($f_link, $sql)) && ($row = mysqli_fetch_assoc($res))) {
-        $ctx['next_concert']  = true;
+    $ctx    = [];
+    $today  = home_today();
+    $recent = (new DateTimeImmutable($today))->modify('-' . HOME_RECENT_DAYS . ' days')->format('Y-m-d');
+
+    // Up next: nearest dated program; venue comes from a matching concert if one was entered
+    $stmt = mysqli_prepare($f_link,
+        "SELECT p.id_playgram, p.name, p.performance_date,
+                (SELECT c.venue FROM concerts c
+                  WHERE c.id_playgram = p.id_playgram AND c.performance_date = p.performance_date
+                  ORDER BY c.id_concert LIMIT 1) AS venue
+         FROM playgrams p
+         WHERE p.enabled = 1 AND p.performance_date >= ?
+         ORDER BY p.performance_date ASC, p.id_playgram ASC
+         LIMIT 1");
+    mysqli_stmt_bind_param($stmt, 's', $today);
+    mysqli_stmt_execute($stmt);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    if ($row) {
+        $ctx['next_program']  = true;
         $ctx['id_playgram']   = (int)$row['id_playgram'];
-        $ctx['id_concert']    = (int)$row['id_concert'];
-        $ctx['concert_title'] = $row['playgram_name'];
+        $ctx['concert_title'] = $row['name'];
         $ctx['concert_date']  = date('M j', strtotime($row['performance_date']));
-        $ctx['venue']         = $row['venue'];
+        $ctx['venue']         = (string)($row['venue'] ?? '');
     }
-    $sql = "SELECT id_concert, performance_date FROM concerts
-            WHERE performance_date < CURDATE()
-              AND performance_date >= DATE_SUB(CURDATE(), INTERVAL " . HOME_RECENT_DAYS . " DAY)
-            ORDER BY performance_date DESC LIMIT 1";
-    if (($res = mysqli_query($f_link, $sql)) && ($row = mysqli_fetch_assoc($res))) {
-        $ctx['last_concert']      = true;
-        $ctx['last_id_concert']   = (int)$row['id_concert'];
-        $ctx['last_concert_date'] = date('M j', strtotime($row['performance_date']));
+
+    // Just performed: most recent dated program, plus its concert if one exists
+    $stmt = mysqli_prepare($f_link,
+        "SELECT p.id_playgram, p.name, p.performance_date,
+                (SELECT c.id_concert FROM concerts c
+                  WHERE c.id_playgram = p.id_playgram
+                    AND c.performance_date <= ? AND c.performance_date >= ?
+                  ORDER BY c.performance_date DESC, c.id_concert DESC LIMIT 1) AS id_concert
+         FROM playgrams p
+         WHERE p.enabled = 1 AND p.performance_date < ? AND p.performance_date >= ?
+         ORDER BY p.performance_date DESC, p.id_playgram DESC
+         LIMIT 1");
+    mysqli_stmt_bind_param($stmt, 'ssss', $today, $recent, $today, $recent);
+    mysqli_stmt_execute($stmt);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    if ($row) {
+        $ctx['last_program'] = true;
+        $ctx['last_title']   = $row['name'];
+        $ctx['last_date']    = date('M j', strtotime($row['performance_date']));
+        if (!empty($row['id_concert'])) {
+            $ctx['last_concert']    = true;
+            $ctx['last_id_concert'] = (int)$row['id_concert'];
+        }
     }
     return $ctx;
 }
@@ -253,6 +308,7 @@ function home_visible_cards(array $roles, array $ctx): array
     foreach (HOME_CARDS as $card) {
         if (!array_intersect($roles, $card['roles'])) continue;
         if (!empty($card['needs']) && empty($ctx[$card['needs']])) continue;
+        if (!empty($card['unless']) && !empty($ctx[$card['unless']])) continue;
 
         $fill = function (string $s, bool $is_url) use ($ctx): string {
             return preg_replace_callback('/\{(\w+)\}/', function ($m) use ($ctx, $is_url) {

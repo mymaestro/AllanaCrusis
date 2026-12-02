@@ -15,7 +15,7 @@ $is_browser   = (bool)array_intersect($roles, ['guest', 'user']);
 
 $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
-// Next / recent concert drive the "Up next" and "Just performed" cards
+// Next / recent program dates drive the "Up next" and "Just performed" cards
 $ctx      = home_card_context($f_link);
 $sections = home_visible_cards($roles, $ctx);
 
@@ -89,11 +89,11 @@ mysqli_close($f_link);
 /** Short heading detail for the concert-driven sections. */
 function home_section_detail(string $key, array $ctx): string
 {
-    if ($key === 'up_next' && !empty($ctx['next_concert'])) {
-        return $ctx['concert_title'] . ' — ' . $ctx['concert_date'] . ($ctx['venue'] ? ' at ' . $ctx['venue'] : '');
+    if ($key === 'up_next' && !empty($ctx['next_program'])) {
+        return $ctx['concert_title'] . ' — ' . $ctx['concert_date'] . ($ctx['venue'] !== '' ? ' at ' . $ctx['venue'] : '');
     }
-    if ($key === 'just_played' && !empty($ctx['last_concert'])) {
-        return 'Concert on ' . $ctx['last_concert_date'];
+    if ($key === 'just_played' && !empty($ctx['last_program'])) {
+        return $ctx['last_title'] . ' — ' . $ctx['last_date'];
     }
     return '';
 }

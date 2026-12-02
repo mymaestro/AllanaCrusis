@@ -147,6 +147,9 @@ if (!defined('ORGNAME'))        define('ORGNAME', '4th Wind');
 if (!defined('ORGDESC'))        define('ORGDESC', 'Fourth Wind Wind Ensemble');
 if (!defined('ORGLOGO'))        define('ORGLOGO', 'images/logo.png');
 if (!defined('ORGMAIL'))        define('ORGMAIL', 'librarian@musicLibraryDB.com');
+// Optional: the band's time zone, used to decide what "today" is (e.g. the
+// home page's "Up next"). Defaults to PHP's date.timezone when not set.
+// define('ORGTIMEZONE', 'America/Chicago');
 
 // Web URLs (with trailing slashes)
 if (!defined('ORGHOME'))        define('ORGHOME', 'http://musiclibrary.local/');

@@ -7,30 +7,27 @@ require_once(__DIR__. "/includes/navbar.php");
 require_once(__DIR__ . "/includes/functions.php");
 
 $u_librarian = FALSE;
-$u_user = FALSE;
 $username = null;
-$user_id = null;
 $user_real_name = '';
 if (isset($_SESSION['username'])) {
     $username = $_SESSION['username'];
     $u_librarian = (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'librarian') !== FALSE ? TRUE : FALSE);
-    $u_user = (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'user') !== FALSE ? TRUE : FALSE);
 
-    // Fetch user ID, real name, and email from users table
+    // Fetch the librarian's name and email to sign the delivery emails
     $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-    $sql_user = "SELECT id_users, name, address FROM users WHERE username = '" . mysqli_real_escape_string($f_link, $username) . "' LIMIT 1";
+    $sql_user = "SELECT name, address FROM users WHERE username = '" . mysqli_real_escape_string($f_link, $username) . "' LIMIT 1";
     $res_user = mysqli_query($f_link, $sql_user);
     if ($row_user = mysqli_fetch_assoc($res_user)) {
-        $user_id = $row_user['id_users'];
         $user_real_name = $row_user['name'];
         $user_email = $row_user['address'];
     }
     mysqli_free_result($res_user);
     mysqli_close($f_link);
 }
-// Check if user has permission
-if (!$u_librarian && !$u_user) {
-    echo '<main role="main" class="container"><div class="alert alert-danger">Access denied.</div></main>';
+// Part delivery is for librarians only. Members get section materials
+// through Drupal (see planning/part-distribution.md).
+if (!$u_librarian) {
+    echo '<main role="main" class="container"><div class="alert alert-danger">Access denied. Part delivery is for librarians.</div></main>';
     require_once(__DIR__. "/includes/footer.php");
     exit;
 }
@@ -50,29 +47,15 @@ while($row = mysqli_fetch_assoc($playgrams_result)) {
 // Optional preselect, e.g. from the home page's "Up next" cards: ?id_playgram=N
 $preselect_playgram = isset($_GET['id_playgram']) ? intval($_GET['id_playgram']) : 0;
 
-// Build section_ids array to fetch sections for this user
+// All enabled sections
 $sections = [];
 $section_ids = [];
-if ($u_librarian) {
-    // Librarian: all sections
-    $sql = "SELECT id_section, name, description, section_leader FROM sections WHERE enabled = 1 ORDER BY name";
-    ferror_log("Fetching ALL sections for librarian with SQL: " . $sql, FERROR_LOG_WARN);
-    $sections_result = mysqli_query($f_link, $sql);
-    while($row = mysqli_fetch_assoc($sections_result)) {
-        $sections[] = $row;
-        $section_ids[] = $row['id_section'];
-    }
-} elseif ($user_id !== null) {
-    // Section leader: only their sections
-    $sql = "SELECT id_section, name, description, section_leader FROM sections WHERE enabled = 1 AND section_leader = " . intval($user_id) . " ORDER BY name";
-    ferror_log("Fetching sections for section_leader user_id " . $user_id . " with SQL: " . $sql, FERROR_LOG_WARN);
-    $sections_result = mysqli_query($f_link, $sql);
-    while($row = mysqli_fetch_assoc($sections_result)) {
-        $sections[] = $row;
-        $section_ids[] = $row['id_section'];
-    }
+$sql = "SELECT id_section, name, description, section_leader FROM sections WHERE enabled = 1 ORDER BY name";
+$sections_result = mysqli_query($f_link, $sql);
+while($row = mysqli_fetch_assoc($sections_result)) {
+    $sections[] = $row;
+    $section_ids[] = $row['id_section'];
 }
-// else: no sections
 mysqli_close($f_link);
 ?>
 

@@ -27,7 +27,7 @@
                         <li><a class="dropdown-item" href="/parttypes"><i class="fas fa-file-alt"></i> Part types</a></li><?php if (isset($_SESSION['username'])) if (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'librarian') !== FALSE ) echo '
                         <li><a class="dropdown-item" href="/playgrams"><i class="fas fa-play-circle"></i> Playgrams</a></li>
                         <li><a class="dropdown-item" href="/sections"><i class="fas fa-th-list"></i> Sections</a></li>
-'; ?><?php if(isset($_SESSION['username'])) if ((strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'user') !== FALSE ) || (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'librarian') !== FALSE )) echo '
+'; ?><?php if(isset($_SESSION['username'])) if (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'librarian') !== FALSE ) echo '
                         <li><a class="dropdown-item" href="/part_delivery"><i class="fas fa-truck"></i> Part delivery</a></li>
 '; ?>
 <?php if (isset($_SESSION['username'])) if (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'librarian') !== FALSE ) echo '

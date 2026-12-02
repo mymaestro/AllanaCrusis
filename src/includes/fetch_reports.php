@@ -170,7 +170,7 @@ if (isset($_POST["report_type"])) {
                     ORDER BY pg.performance_date ASC, pg.name, c.name';
             $output .= '<div class="table-responsive">
                 <h4><i class="fas fa-exclamation-triangle text-danger"></i> URGENT: Future Playgrams with Parts Missing PDFs</h4>
-                <p class="text-danger">These compositions are scheduled for future concerts and have parts but no PDFs uploaded. Please address these immediately!</p>
+                <p class="text-danger">These compositions are scheduled for future concerts and have one or more parts without PDFs uploaded. Please address these immediately!</p>
                 <table class="table table-striped table-hover">
                 <thead class="table-dark">
                 <tr>

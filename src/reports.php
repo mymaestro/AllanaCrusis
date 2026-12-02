@@ -102,10 +102,9 @@ $sql = "SELECT COUNT(DISTINCT c.catalog_number) as count
         JOIN playgram_items pi ON pg.id_playgram = pi.id_playgram
         JOIN compositions c ON pi.catalog_number = c.catalog_number
         JOIN parts p ON c.catalog_number = p.catalog_number
-        LEFT JOIN parts p2 ON c.catalog_number = p2.catalog_number AND (p2.image_path IS NOT NULL AND p2.image_path != '')
         WHERE pg.performance_date > CURDATE() AND pg.enabled = 1 AND c.enabled = 1
         GROUP BY pg.id_playgram, c.catalog_number
-        HAVING SUM(CASE WHEN p2.image_path IS NOT NULL AND p2.image_path != '' THEN 1 ELSE 0 END) = 0";
+        HAVING SUM(CASE WHEN p.image_path IS NULL OR p.image_path = '' THEN 1 ELSE 0 END) > 0";
 $res = mysqli_query($f_link, $sql);
 $report_counts['urgent_missing_pdfs_future_playgrams'] = 0;
 if ($res && mysqli_num_rows($res) > 0) {
@@ -135,7 +134,7 @@ mysqli_close($f_link);
                                     <i class="fas fa-exclamation-triangle"></i> Future playgrams missing PDFs
                                 </h6>
                                 <h3 class="text-danger"><?php echo number_format($report_counts['urgent_missing_pdfs_future_playgrams']); ?></h3>
-                                <small class="text-muted">Upcoming concerts with missing PDFs</small>
+                                <small class="text-muted">Upcoming playgrams with any part missing a PDF</small>
                             </div>
                             <div class="align-self-center">
                                 <button class="btn btn-outline-danger btn-sm report-btn" data-report="urgent_missing_pdfs_future_playgrams">

@@ -92,7 +92,7 @@ function home_section_detail(string $key, array $ctx): string
             <div class="col">
                 <h1><?php echo ORGDESC ?> Music Library</h1>
                 <?php if (in_array('guest', $roles, true)) { ?>
-                <p class="lead mb-0">Browse our music, past concerts, and recordings. <a href="/login">Sign in</a> to manage the library or get your parts.</p>
+                <p class="lead mb-0">Browse our music, past concerts, and recordings. <a href="/login">Sign in</a> to manage the library.</p>
                 <?php } ?>
             </div>
         </div>

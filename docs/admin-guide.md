@@ -264,47 +264,35 @@ Administrator functions require **Manager** role permissions:
 
 ## Reporting and analytics
 
-### standard Reports
-**System Usage:**
-- **User activity reports**: Login frequency, feature usage
-- **Content access**: Most popular compositions and parts
-- **Download statistics**: File access patterns and trends
-- **Performance metrics**: System speed and reliability
+### Reports dashboard
 
-**Library Analytics:**
-- **Collection statistics**: Size, growth, and composition of library
-- **Usage patterns**: How different types of content are used
-- **User demographics**: Analysis of user base and needs
-- **Trend analysis**: Changes in usage over time
+The Reports dashboard contains fixed data-integrity and inventory reports. Select a report
+card to display its rows in a web page. Reports do not currently provide custom field
+selection, filtering, scheduling, PDF output, or CSV output.
 
 ![Reporting dashboard](images/screenshots/reports.png)
-*Figure 8: Comprehensive reporting and analytics dashboard*
+*Figure 8: Reporting dashboard with fixed report cards*
 
-### custom Reports
-**Report Builder:**
-- **Field selection**: Choose what data to include
-- **Filter criteria**: Limit results to specific subsets
-- **Sorting options**: Organize results meaningfully
-- **Output formats**: PDF, CSV, web display options
+### Available reports
 
-**Scheduled Reports:**
-- **Automated generation**: Regular reports without manual intervention
-- **Email delivery**: Send reports to stakeholders automatically
-- **Archive management**: Store historical reports for comparison
-- **Alert systems**: Notify when metrics exceed thresholds
+- **Upcoming playgrams missing PDFs**: Finds upcoming, enabled playgrams and compositions whose
+  parts do not have PDFs.
+- **Parts with zero originals**: Finds parts whose `originals_count` is zero.
+- **Orphaned instruments**: Finds enabled instruments that are not assigned to a section.
+- **Playgram missing parts**: Finds compositions in playgrams that have parts with zero originals.
+- **Compositions without parts**: Finds enabled compositions that have no parts.
+- **Compositions with parts but no PDFs**: Finds enabled compositions that have parts but no PDF
+  attached to any part.
+- **Unused instruments**: Finds enabled instruments that are not set as the default instrument
+  for any part type.
+- **Incomplete metadata**: Finds enabled compositions missing genre, ensemble, grade, or duration.
+- **Download tokens and ZIP files**: Shows active download tokens and available ZIP files, and
+  allows librarians or administrators to clean up expired or used downloads.
+- **ACB annual performance report**: Drafts a performance report for a selected calendar year
+  using concert and playgram data.
 
-### data Analysis Tools
-**Trend Analysis:**
-- **Historical comparisons**: How metrics change over time
-- **Seasonal patterns**: Identify cyclical usage patterns
-- **Growth projections**: Predict future needs and usage
-- **Performance benchmarks**: Compare against organizational goals
-
-**User Behavior Analysis:**
-- **Navigation patterns**: How users move through the system
-- **Feature utilization**: Which capabilities are used most
-- **Problem identification**: Where users encounter difficulties
-- **Optimization opportunities**: Ways to improve user experience
+The Download tokens and ZIP files report is restricted to librarian and administrator roles.
+The other report cards follow the permissions assigned to the Reports page.
 
 ---
 

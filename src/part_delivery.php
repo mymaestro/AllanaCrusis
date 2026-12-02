@@ -47,6 +47,8 @@ $playgrams = [];
 while($row = mysqli_fetch_assoc($playgrams_result)) {
     $playgrams[] = $row;
 }
+// Optional preselect, e.g. from the home page's "Up next" cards: ?id_playgram=N
+$preselect_playgram = isset($_GET['id_playgram']) ? intval($_GET['id_playgram']) : 0;
 
 // Build section_ids array to fetch sections for this user
 $sections = [];
@@ -135,7 +137,7 @@ mysqli_close($f_link);
                                     <select class="form-select" id="playgram_select" name="playgram_id" required>
                                         <option value="">-- Select a Concert Program --</option>
                                         <?php foreach($playgrams as $playgram): ?>
-                                        <option value="<?php echo $playgram['id_playgram']; ?>">
+                                        <option value="<?php echo $playgram['id_playgram']; ?>"<?php echo ((int)$playgram['id_playgram'] === $preselect_playgram) ? ' selected' : ''; ?>>
                                             <?php echo htmlspecialchars($playgram['name']); ?>
                                         </option>
                                         <?php endforeach; ?>
@@ -727,6 +729,16 @@ $(document).ready(function() {
     });
 });
 </script>
+<?php if ($preselect_playgram > 0) { ?>
+<script>
+// Arrived with ?id_playgram=N: if that playgram is in the list, load it straight away
+$(document).ready(function() {
+    if ($('#playgram_select').val()) {
+        $('#load_playgram').trigger('click');
+    }
+});
+</script>
+<?php } ?>
 
 </body>
 </html>

@@ -48,7 +48,7 @@ const HOME_CARDS = [
         'group' => 'up_next', 'label' => 'Distribute parts',
         'blurb' => 'Build section packets for {concert_title}',
         'icon'  => 'fas fa-share-square',
-        'url'   => '/part_distribution?id_playgram={id_playgram}',   // TODO: page needs to accept this param
+        'url'   => '/part_distribution?id_playgram={id_playgram}',
         'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
     ],
     [
@@ -62,7 +62,7 @@ const HOME_CARDS = [
         'group' => 'up_next', 'label' => 'Get my parts',
         'blurb' => 'Music for {concert_title}',
         'icon'  => 'fas fa-download',
-        'url'   => '/part_delivery?id_playgram={id_playgram}',       // TODO: page needs to accept this param
+        'url'   => '/part_delivery?id_playgram={id_playgram}',
         'roles' => ['user'], 'needs' => 'next_concert',
     ],
     [

@@ -190,7 +190,7 @@ const HOME_CARDS = [
     [
         'group' => 'support', 'label' => 'Library statistics',
         'blurb' => 'Counts and charts for the whole library',
-        'icon'  => 'fas fa-chart-bar', 'url' => '/statistics',   // TODO: new page from home.php's stats
+        'icon'  => 'fas fa-chart-bar', 'url' => '/statistics',
         'roles' => ['librarian', 'administrator'],
     ],
     [

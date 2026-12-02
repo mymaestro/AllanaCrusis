@@ -1,0 +1,277 @@
+<?php
+/**
+ * Home page card table (SKETCH — feature/tablet-navigation-ux)
+ *
+ * Each card is defined once here; src/home.php renders only the cards the
+ * current visitor may see. Bands that adopt AllanaCrusis can reorder,
+ * relabel, or drop cards by editing this file, without touching markup.
+ *
+ * Card keys
+ *   group    Which section the card renders in (see HOME_GROUPS).
+ *   label    Task-phrased title shown on the card.
+ *   blurb    One short line under the title.
+ *   icon     Font Awesome class (already loaded site-wide).
+ *   url      Destination. May contain {placeholders} filled from context.
+ *   roles    Who sees it: 'guest' (not logged in), 'user', 'librarian',
+ *            'administrator'. Listed explicitly — no implied hierarchy,
+ *            matching how roles are stored today.
+ *   needs    Optional context key that must exist, e.g. 'next_concert'.
+ *            The card is hidden when that context is missing.
+ *
+ * Context (built by home_card_context()):
+ *   next_concert  Nearest concert with performance_date >= today
+ *   last_concert  Most recent concert in the past HOME_RECENT_DAYS days
+ */
+
+const HOME_RECENT_DAYS = 21;
+
+const HOME_GROUPS = [
+    'up_next'    => 'Up next',
+    'just_played'=> 'Just performed',
+    'discover'   => 'Explore the library',
+    'maintain'   => 'Maintain the library',
+    'distribute' => 'Prepare and distribute music',
+    'perform'    => 'Manage performances',
+    'support'    => 'Supporting tools',
+];
+
+const HOME_CARDS = [
+    // ---- Up next: shown when a concert is scheduled -------------------
+    [
+        'group' => 'up_next', 'label' => 'Review the program',
+        'blurb' => 'Order and pieces for {concert_title}',
+        'icon'  => 'fas fa-list-ol',
+        'url'   => '/playgram_builder?id={id_playgram}',
+        'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
+    ],
+    [
+        'group' => 'up_next', 'label' => 'Distribute parts',
+        'blurb' => 'Build section packets for {concert_title}',
+        'icon'  => 'fas fa-share-square',
+        'url'   => '/part_distribution?id_playgram={id_playgram}',   // TODO: page needs to accept this param
+        'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
+    ],
+    [
+        'group' => 'up_next', 'label' => 'Export the concert program',
+        'blurb' => 'Repertoire, credits, and notes for the printed program',
+        'icon'  => 'fas fa-file-export',
+        'url'   => '/index.php?action=fetch_program_export&format=text&id_playgram={id_playgram}',
+        'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
+    ],
+    [
+        'group' => 'up_next', 'label' => 'Get my parts',
+        'blurb' => 'Music for {concert_title}',
+        'icon'  => 'fas fa-download',
+        'url'   => '/part_delivery?id_playgram={id_playgram}',       // TODO: page needs to accept this param
+        'roles' => ['user'], 'needs' => 'next_concert',
+    ],
+    [
+        'group' => 'up_next', 'label' => 'See the program',
+        'blurb' => '{concert_date} at {venue}',
+        'icon'  => 'fas fa-calendar-day',
+        'url'   => '/concerts',
+        'roles' => ['guest', 'user'], 'needs' => 'next_concert',
+    ],
+
+    // ---- Just performed: the follow-up chores after a concert -----------
+    [
+        'group' => 'just_played', 'label' => 'Add concert recordings',
+        'blurb' => 'Upload audio from {last_concert_date}',
+        'icon'  => 'fas fa-microphone',
+        'url'   => '/concert_recordings?id_concert={last_id_concert}',
+        'roles' => ['librarian', 'administrator'], 'needs' => 'last_concert',
+    ],
+
+    // ---- Explore: guests and musicians ----------------------------------
+    [
+        'group' => 'discover', 'label' => 'Search the library',
+        'blurb' => 'Find a title, composer, or part',
+        'icon'  => 'fas fa-search', 'url' => '/search',
+        'roles' => ['guest', 'user'],
+    ],
+    [
+        'group' => 'discover', 'label' => 'Browse compositions',
+        'blurb' => 'Everything in the library',
+        'icon'  => 'fas fa-music', 'url' => '/compositions',
+        'roles' => ['guest', 'user'],
+    ],
+    [
+        'group' => 'discover', 'label' => 'Past concerts',
+        'blurb' => 'Where we played and what',
+        'icon'  => 'fas fa-calendar-alt', 'url' => '/concerts',
+        'roles' => ['guest', 'user'],
+    ],
+    [
+        'group' => 'discover', 'label' => 'Listen to recordings',
+        'blurb' => 'Performances from our concerts',
+        'icon'  => 'fas fa-headphones', 'url' => '/recordings',
+        'roles' => ['guest', 'user'],
+    ],
+
+    // ---- Maintain the library -------------------------------------------
+    [
+        'group' => 'maintain', 'label' => 'Find or update compositions',
+        'blurb' => 'Titles, composers, grades, and status',
+        'icon'  => 'fas fa-music', 'url' => '/compositions',
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'maintain', 'label' => 'Manage parts',
+        'blurb' => 'Parts, page counts, originals, and PDFs',
+        'icon'  => 'fas fa-puzzle-piece', 'url' => '/parts',
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'maintain', 'label' => 'Review data issues',
+        'blurb' => 'Missing parts, PDFs, and other gaps',
+        'icon'  => 'fas fa-clipboard-check', 'url' => '/reports',
+        'roles' => ['librarian', 'administrator'],
+    ],
+
+    // ---- Prepare and distribute music -----------------------------------
+    [
+        'group' => 'distribute', 'label' => 'Build a section distribution',
+        'blurb' => 'Packets of parts for each section',
+        'icon'  => 'fas fa-share-square', 'url' => '/part_distribution',
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'distribute', 'label' => 'Part delivery',
+        'blurb' => 'Download links sent to members',
+        'icon'  => 'fas fa-truck', 'url' => '/part_delivery',
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'distribute', 'label' => 'Sections and instruments',
+        'blurb' => 'Who gets which parts',
+        'icon'  => 'fas fa-th-list', 'url' => '/sections',
+        'roles' => ['librarian', 'administrator'],
+    ],
+
+    // ---- Manage performances --------------------------------------------
+    [
+        'group' => 'perform', 'label' => 'Plan a program',
+        'blurb' => 'Playgrams: pieces in performance order',
+        'icon'  => 'fas fa-list-ol', 'url' => '/playgrams',
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'perform', 'label' => 'Concert details',
+        'blurb' => 'Dates, venues, and conductors',
+        'icon'  => 'fas fa-calendar-alt', 'url' => '/concerts',
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'perform', 'label' => 'Recordings',
+        'blurb' => 'Audio from past performances',
+        'icon'  => 'fas fa-microphone', 'url' => '/recordings',
+        'roles' => ['librarian', 'administrator'],
+    ],
+
+    // ---- Supporting tools -----------------------------------------------
+    [
+        'group' => 'support', 'label' => 'Supporting data',
+        'blurb' => 'Instruments, part types, ensembles, genres, paper sizes',
+        'icon'  => 'fas fa-database', 'url' => '/instruments',   // TODO: or a small hub page
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'support', 'label' => 'Enable or disable records',
+        'blurb' => 'Hide items without deleting them',
+        'icon'  => 'fas fa-toggle-on', 'url' => '/enable_disable_manager',
+        'roles' => ['librarian'],
+    ],
+    [
+        'group' => 'support', 'label' => 'Library statistics',
+        'blurb' => 'Counts and charts formerly on this page',
+        'icon'  => 'fas fa-chart-bar', 'url' => '/statistics',   // TODO: new page from home.php's stats
+        'roles' => ['librarian', 'administrator'],
+    ],
+    [
+        'group' => 'support', 'label' => 'Users',
+        'blurb' => 'Accounts, roles, and verifications',
+        'icon'  => 'fas fa-users', 'url' => '/users',
+        'roles' => ['administrator'],
+    ],
+    [
+        'group' => 'support', 'label' => 'Settings',
+        'blurb' => 'Library-wide configuration',
+        'icon'  => 'fas fa-cog', 'url' => '/settings',
+        'roles' => ['administrator'],
+    ],
+];
+
+/** Roles for the current visitor; 'guest' when not logged in. */
+function home_visitor_roles(): array
+{
+    if (!isset($_SESSION['username'])) {
+        return ['guest'];
+    }
+    $roles = [];
+    foreach (['user', 'librarian', 'administrator'] as $r) {
+        if (strpos($_SESSION['roles'] ?? '', $r) !== false) {
+            $roles[] = $r;
+        }
+    }
+    return $roles ?: ['guest'];
+}
+
+/** Next concert and recent concert, as placeholder values for card text/urls. */
+function home_card_context($f_link): array
+{
+    $ctx = [];
+    $sql = "SELECT c.id_concert, c.id_playgram, c.performance_date, c.venue, p.name AS playgram_name
+            FROM concerts c JOIN playgrams p ON p.id_playgram = c.id_playgram
+            WHERE c.performance_date >= CURDATE()
+            ORDER BY c.performance_date ASC LIMIT 1";
+    if (($res = mysqli_query($f_link, $sql)) && ($row = mysqli_fetch_assoc($res))) {
+        $ctx['next_concert']  = true;
+        $ctx['id_playgram']   = (int)$row['id_playgram'];
+        $ctx['id_concert']    = (int)$row['id_concert'];
+        $ctx['concert_title'] = $row['playgram_name'];
+        $ctx['concert_date']  = date('M j', strtotime($row['performance_date']));
+        $ctx['venue']         = $row['venue'];
+    }
+    $sql = "SELECT id_concert, performance_date FROM concerts
+            WHERE performance_date < CURDATE()
+              AND performance_date >= DATE_SUB(CURDATE(), INTERVAL " . HOME_RECENT_DAYS . " DAY)
+            ORDER BY performance_date DESC LIMIT 1";
+    if (($res = mysqli_query($f_link, $sql)) && ($row = mysqli_fetch_assoc($res))) {
+        $ctx['last_concert']      = true;
+        $ctx['last_id_concert']   = (int)$row['id_concert'];
+        $ctx['last_concert_date'] = date('M j', strtotime($row['performance_date']));
+    }
+    return $ctx;
+}
+
+/**
+ * Visible cards grouped by section, placeholders filled and escaped.
+ * Returns [group_key => ['title' => ..., 'cards' => [...]], ...] in HOME_GROUPS order.
+ */
+function home_visible_cards(array $roles, array $ctx): array
+{
+    $out = [];
+    foreach (HOME_CARDS as $card) {
+        if (!array_intersect($roles, $card['roles'])) continue;
+        if (!empty($card['needs']) && empty($ctx[$card['needs']])) continue;
+
+        $fill = function (string $s, bool $is_url) use ($ctx): string {
+            return preg_replace_callback('/\{(\w+)\}/', function ($m) use ($ctx, $is_url) {
+                $v = (string)($ctx[$m[1]] ?? '');
+                return $is_url ? rawurlencode($v) : $v;
+            }, $s);
+        };
+        $card['url']   = $fill($card['url'], true);
+        $card['label'] = htmlspecialchars($fill($card['label'], false));
+        $card['blurb'] = htmlspecialchars($fill($card['blurb'], false));
+
+        $out[$card['group']][] = $card;
+    }
+    $sections = [];
+    foreach (HOME_GROUPS as $key => $title) {
+        if (!empty($out[$key])) {
+            $sections[$key] = ['title' => $title, 'cards' => $out[$key]];
+        }
+    }
+    return $sections;
+}

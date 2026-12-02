@@ -378,7 +378,7 @@ When a user reports an expired link:
 3. **Update the token email field after successful send** so audit/reporting remains accurate.
 4. **Log repetitive misses** (same recipient, same section) for targeted user coaching.
 
-For admin resend operations and token-tail lookup process, see [EMAIL_UPDATE.md](../EMAIL_UPDATE.md).
+For a replacement link, contact the librarian and request a fresh download link.
 
 ### lightweight KPIs (Process Quality)
 Track these monthly to measure improvement:

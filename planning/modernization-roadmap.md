@@ -1,5 +1,7 @@
 
-# ALLANACRUSIS_2.0 Modernization Roadmap
+# AllanaCrusis modernization roadmap
+
+**Status:** Long-term proposal; scope, sequencing, and estimates require review.
 
 ## Overview
 
@@ -23,84 +25,13 @@ By the end of this roadmap, AllanaCrusis should support:
 
 ---
 
-## Phase 0: Data Onboarding & Migration (Adoption Critical)
+## Phase 0: Data onboarding and migration
 
-**Why this comes first?**  
-Most community ensembles start with spreadsheets/Google Sheets. If migration is hard, adoption stalls regardless of later AI features.
-
-**Primary objective:**
-- Get new organizations from “messy spreadsheet” to “searchable library with usable metadata” in hours, not weeks.
-
-**Mechanism to implement:**
-
-1. **Template-first onboarding package**
-  - Provide canonical CSV templates for:
-    - compositions (required, first-class path)
-    - composition notes / librarian notes (required if available)
-    - parts (optional advanced template)
-    - part gap notes (optional: free-text such as "missing 2nd Trumpet")
-  - Include required columns, accepted values, and examples in row 2.
-
-2. **Two-pass import workflow**
-  - **Pass A (quick start supporting data):** preload standard genres, ensembles, instruments, part types, and paper sizes.
-  - **Pass B (library data):** compositions first; parts optional as a second step.
-  - Prevents foreign-key and lookup failures during initial migration.
-
-2.5 **Quick Start starter (recommended default)**
-  - Offer a one-click "Community Band/Orchestra starter" pack with sensible defaults for supporting data.
-  - Allow optional edits after preload, but avoid blocking composition import on full customization.
-  - Use this starter to guide mapping and validation during composition import.
-
-3. **Preview + dry-run validator**
-  - Upload CSV (or Google Sheet export) and run validation before writing data.
-  - Return row-level errors/warnings:
-    - missing required fields
-    - invalid enum/value mappings
-    - duplicate catalog numbers
-    - unresolved references (genre/ensemble/part type/paper size)
-  - Provide downloadable “fix report” CSV.
-
-4. **Column mapping UI + saved mapping profiles**
-  - Let users map source columns (e.g., "Piece Title") to system fields (`name`).
-  - Save org-specific mapping profiles to reuse for future imports.
-
-5. **Normalization and deduplication assist**
-  - Suggest canonical forms for composer/arranger names.
-  - Flag likely duplicates using rules (`catalog_number`, normalized title+composer).
-  - Allow merge/skip decisions during import review.
-  - Parse common notes patterns (e.g., "missing 2nd Trumpet") into structured part-gap flags for later remediation.
-  - Back this with alias/review tables (see `COMPOSER_NORMALIZATION.sql` Phase A) so normalization is non-breaking and repeatable.
-
-6. **Google Sheets-friendly path**
-  - Support import from:
-    - downloaded CSV files
-    - published CSV URLs from Google Sheets (read-only)
-  - Keep first implementation simple: poll CSV URL on demand, no OAuth required.
-
-7. **Chunked/background import for large libraries**
-  - Reuse chunked-upload patterns for large CSV files.
-  - Process in batches with resumable jobs and progress indicators.
-
-8. **Post-import QA report**
-  - Immediately produce a migration summary:
-    - inserted/updated/skipped/error counts
-    - missing metadata hotspots
-    - compositions imported without structured part inventories (expected for many orgs)
-    - inferred part gaps from notes (e.g., missing 2nd Trumpet)
-    - parts without files
-
-**Reinforcement for AI/MCP outcome:**
-- Better ingestion quality directly improves search relevance, recommendations, and natural-language answer reliability.
-- Mapping profiles + validation outputs become training examples for future AI-assisted import.
-
-**Success criteria for Phase 0:**
-- A first-time librarian can import at least 70-80% of composition-level legacy spreadsheet data in one session, even without structured part inventories.
-- Validation errors are actionable and row-specific.
-- Imported data is immediately usable in search, reports, and playgram workflows.
-
-**Implementation runbook:**
-- See `IMPORT_ONBOARDING_FLOW.md` for the exact import → review queue → alias approval → canonical update SQL sequence.
-- See `CSV_TEMPLATE_PACK_SPEC.md` for template headers, field rules, validation codes, and sample rows.
+Composition-first onboarding remains the adoption-critical foundation of this
+roadmap. Its scope, CSV contract, proposed workflow, and success criteria are
+maintained in [the data onboarding and import plan](data-onboarding.md). Phase
+0 is planned; the application does not currently provide the CSV import and
+validation workflow described there.
 
 ---
 

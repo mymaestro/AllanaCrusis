@@ -48,6 +48,11 @@
                   <li><strong>Part delivery shortcut:</strong> Part delivery opens with a playgram already loaded when you arrive from Home. The older part distribution page has been retired in favor of part delivery.</li>
                 </ul>
 
+                <h5>November 2026</h5>
+                <ul>
+                  <li><strong>Optional SMTP authentication:</strong> Outgoing email, including part delivery links, password resets, and email verification, can now be sent through an authenticated SMTP server (such as Google Workspace or Microsoft 365) instead of the web server's built-in mail. This helps messages reach Gmail and Outlook inboxes. Administrators turn it on in <code>config.php</code>. If no SMTP server is set, the library keeps sending mail as before.</li>
+                </ul>
+
                 <h5>September 2026</h5>
                 <ul>
                   <li><strong>ACB annual performance report:</strong> Added reporting by performance year with formatted dates and CSV export for Association of Concert Bands submissions.</li>

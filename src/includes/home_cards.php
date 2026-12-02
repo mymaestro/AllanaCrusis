@@ -59,13 +59,6 @@ const HOME_CARDS = [
         'roles' => ['librarian', 'administrator'], 'needs' => 'next_concert',
     ],
     [
-        'group' => 'up_next', 'label' => 'Get my parts',
-        'blurb' => 'Music for {concert_title}',
-        'icon'  => 'fas fa-download',
-        'url'   => '/part_delivery?id_playgram={id_playgram}',
-        'roles' => ['user'], 'needs' => 'next_concert',
-    ],
-    [
         'group' => 'up_next', 'label' => 'See the program',
         'blurb' => 'What we are playing',
         'icon'  => 'fas fa-calendar-day',

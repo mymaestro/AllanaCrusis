@@ -37,6 +37,17 @@
             </h2>
             <div id="collapseWhatsNew" class="accordion-collapse collapse" aria-labelledby="headingWhatsNew" data-bs-parent="#whatsNewAccordion">
               <div class="accordion-body">
+                <h5>December 2026</h5>
+                <ul>
+                  <li><strong>Front page with library statistics:</strong> The welcome page now shows headline counts of compositions, parts, recordings, and concerts, each linking to its list, along with Today's composition and Today's recording.</li>
+                  <li><strong>Task-based Home page:</strong> Home is now a set of touch-friendly cards grouped by task: maintain the library, prepare and distribute music, and manage performances. Each person sees only the cards for what they can do. Visitors who aren't logged in get a short Explore section instead.</li>
+                  <li><strong>Up next:</strong> When a playgram has an upcoming first performance date, Home shows it at the top with shortcuts to review the program, deliver parts, and export the program as JSON.</li>
+                  <li><strong>Just performed:</strong> For three weeks after a program's first performance, Home offers a shortcut to add that concert's recordings.</li>
+                  <li><strong>Recently updated:</strong> Librarians see the latest composition and parts changes on Home. Parts entries open that composition's parts.</li>
+                  <li><strong>Library statistics page:</strong> The charts and detailed counts that used to fill Home have moved to their own page, open to everyone.</li>
+                  <li><strong>Part delivery shortcut:</strong> Part delivery opens with a playgram already loaded when you arrive from Home. The older part distribution page has been retired in favor of part delivery.</li>
+                </ul>
+
                 <h5>September 2026</h5>
                 <ul>
                   <li><strong>ACB annual performance report:</strong> Added reporting by performance year with formatted dates and CSV export for Association of Concert Bands submissions.</li>
@@ -85,7 +96,7 @@
                   <li><strong>Responsive UI:</strong> Improved composition header behavior and parts-page mobile/tablet navigation</li>
                 </ul>
 
-                <p><small class="text-muted">Last updated: September 2026</small></p>
+                <p><small class="text-muted">Last updated: December 2026</small></p>
               </div>
             </div>
           </div>
@@ -102,10 +113,10 @@
           <div class="col-md-6">
             <h4>Primary navigation</h4>
             <ul class="list-group">
-              <li class="list-group-item"><strong><i class="fa fa-home"></i> Home</strong> - Statistics and quick access to key functions</li>
+              <li class="list-group-item"><strong><i class="fa fa-home"></i> Home</strong> - Shortcuts to the tasks you can do, plus what's coming up next</li>
               <li class="list-group-item"><strong><i class="fas fa-id-card"></i> About</strong> - Information about the music library (the page you are viewing)</li>
               <li class="list-group-item"><strong><i class="fas fa-search"></i> Search</strong> - Browse and search the music library</li>
-              <li class="list-group-item"><strong><i class="fas fa-folder"></i> Materials</strong> - Dropdown menu with data management pages</li>
+              <li class="list-group-item"><strong><i class="fas fa-folder"></i> Materials</strong> - Dropdown menu with data management pages, reports, and statistics</li>
               <li class="list-group-item"><strong><i class="fas fa-lock"></i> Login</strong> - User authentication (shows your username when logged in)</li>
             </ul>
           </div>
@@ -139,7 +150,7 @@
               </div>
               <div class="card-body">
                 <ol>
-                  <li>Start with the <strong>Home page</strong> to get an overview</li>
+                  <li>Start with the <strong>front page</strong> (the logo at the top left) for an overview, and <strong>Library statistics</strong> for more detail</li>
                   <li>Use <strong>Search</strong> to explore existing content</li>
                   <li>Browse <strong>Compositions</strong> to see the main catalog</li>
                   <li>Check <strong>Recordings</strong> for audio examples</li>
@@ -162,7 +173,7 @@
                   <li>Define <strong>Sections</strong> for organizing parts.</li>
                   <li>Enter <strong>Compositions</strong> with complete metadata.</li>
                   <li>Add <strong>Parts</strong> for each composition.</li>
-                  <li>Create <strong>Playgrams</strong> and schedule <strong>Concerts</strong>.</li>
+                  <li>Create <strong>Playgrams</strong> and schedule <strong>Concerts</strong>. Give each playgram its first performance date so it appears under <strong>Up next</strong> on Home.</li>
                   <li>Upload <strong>Recordings</strong> after performances.</li>
                 </ol>
               </div>
@@ -188,11 +199,17 @@
             <div id="collapseCore" class="accordion-collapse collapse show" aria-labelledby="headingCore" data-bs-parent="#pageGuideAccordion">
               <div class="accordion-body">
                 <dl>
-                  <dt><?php if(isset($_SESSION['username'])) { ?><a href="/#"><?php } ?><i class="fa fa-hands"></i> Welcome<?php if(isset($_SESSION['username'])) { ?></a><?php } ?></dt>
-                  <dd>You see the Welcome page first. You'll find an introduction to the library's features and a random selection of featured compositions and recordings.</dd>
+                  <dt><a href="/"><i class="fa fa-hands"></i> Welcome</a></dt>
+                  <dd>The front page, reached from the logo at the top left. It shows how many compositions, parts, recordings, and concerts the library holds, and a randomly chosen composition and recording. Select any count to open that list, or select <em>Open the library</em> to go to Home. Anyone can view this page.</dd>
 
-                  <dt><?php if(isset($_SESSION['username'])) { ?><a href="/home"><?php } ?><i class="fa fa-home"></i> Home<?php if(isset($_SESSION['username'])) { ?></a><?php } ?></dt>
-                  <dd>Use this page to get quick insights and statistics about your music library. You see composition counts, grade distribution breakdowns, ensemble summaries, and recent activity. Everyone can access the basic dashboard, but you see additional features when you're logged in.</dd>
+                  <dt><a href="/home"><i class="fa fa-home"></i> Home</a></dt>
+                  <dd>Your starting point for work in the library. Large cards are grouped by task: maintaining the library, preparing and distributing music, managing performances, and supporting tools. You see only the cards for what your role can do.
+                    <ul class="mb-0">
+                      <li><strong>Up next</strong> shows the playgram with the nearest upcoming first performance date. Librarians get shortcuts to review the program, deliver parts, and export the program as JSON.</li>
+                      <li><strong>Just performed</strong> appears for three weeks after a program's first performance, with a shortcut to add the concert's recordings.</li>
+                      <li><strong>Recently updated</strong> lists the latest composition and parts changes for librarians.</li>
+                    </ul>
+                    Visitors who aren't logged in see what's coming up next and links for exploring the library.</dd>
 
                   <dt><?php if(isset($_SESSION['username'])) { ?><a href="/search"><?php } ?><i class="fas fa-search"></i> Search<?php if(isset($_SESSION['username'])) { ?></a><?php } ?></dt>
                   <dd>Browse and search through all library materials here. You can perform full-text searches, use filtering options to narrow results, and click on links to view detailed information about compositions, parts, and recordings. You don't need to log in to use this feature.</dd>
@@ -293,6 +310,9 @@
                 <dl>
                   <dt><?php if(isset($_SESSION['username'])) { ?><a href="/reports"><?php } ?><i class="fas fa-chart-line"></i> Reports<?php if(isset($_SESSION['username'])) { ?></a><?php } else { ?> <span class="badge bg-warning">Login Required</span><?php } ?></dt>
                   <dd>Generate comprehensive reports about your music library through this page. You can create composition lists, parts inventory reports, performance history summaries, and missing parts analysis to help manage your collection effectively. The system provides multiple export options, allowing you to save many reports in CSV or PDF formats for sharing with other staff members or for your own record-keeping purposes.</dd>
+
+                  <dt><a href="/statistics"><i class="fas fa-chart-bar"></i> Library statistics</a></dt>
+                  <dd>See the library at a glance: totals for compositions, parts, recordings, and concerts, a breakdown of the supporting data, compositions by genre and ensemble, performance activity by genre, and concerts by venue. Anyone can view this page. You'll find it under <strong>Materials</strong>, and from the front page and Home.</dd>
                 </dl>
               </div>
             </div>

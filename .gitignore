@@ -11,6 +11,14 @@ backups/
 /vendor/
 files/
 public/files/
+# Keep only the synthetic playback fixture from the demo SQL.
+!public/files/
+public/files/*
+!public/files/recordings/
+public/files/recordings/*
+!public/files/recordings/2024-07-04/
+public/files/recordings/2024-07-04/*
+!public/files/recordings/2024-07-04/demo-playback.mp3
 public/images/dbicon-sm.png
 public/images/logo_large.png
 public/images/logo_184x256.png

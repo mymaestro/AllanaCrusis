@@ -151,12 +151,14 @@ FLUSH PRIVILEGES;
 Choose and import one of the SQL setup files from the `setup/` directory:
 
 - **allanaCrusis-core.sql** - Minimal setup with empty tables
-- **allanaCrusis-demo.sql** - Full demo with sample compositions and recordings
+- **allanaCrusis-demo.sql** - Demo data with section assignments, an upcoming program, and synthetic media samples
 
 ```sql
 USE allanaCrusis;
-SOURCE src/setup/allanaCrusis-demo.sql;
+SOURCE setup/allanaCrusis-demo.sql;
 ```
+
+Import the demo SQL only into a fresh or disposable database; it drops and recreates its tables. The demo includes a generated score preview and synthetic audio playback sample, not a scanned score or concert recording. Organization-specific settings and recording URLs should be configured in `config.php`.
 
 ### Step 3: Configuration
 
@@ -203,7 +205,7 @@ chown -R www-data:www-data files/
 |----------|----------|------|-------------|
 | `admin` | `admin123` | Administrator | Full system access, user management |
 | `librarian` | `librarian123` | Librarian | Can manage music library content |
-| `conductor` | `conductor123` | User | Read-only access for conductors |
+| `conductor` | `conductor123` | User | Read-only access; Woodwinds section leader |
 | `user` | `user123` | User | Basic read-only access |
 
 4. **Important**: Change the default passwords immediately in a production environment!

@@ -16,6 +16,38 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
+DROP TABLE IF EXISTS `section_instruments`;
+DROP TABLE IF EXISTS `config`;
+
+CREATE TABLE `config` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `config_key` VARCHAR(255) NOT NULL UNIQUE COMMENT 'Configuration key (e.g., ORGNAME)',
+  `value` LONGTEXT NOT NULL COMMENT 'Configuration value',
+  `type` ENUM('string', 'integer', 'boolean', 'url', 'path', 'email') NOT NULL DEFAULT 'string' COMMENT 'Data type for validation',
+  `description` TEXT COMMENT 'Description of what this setting does',
+  `usage` TEXT COMMENT 'Where and how this setting is used in the application',
+  `default_value` LONGTEXT COMMENT 'Default value if not set',
+  `is_required` BOOLEAN DEFAULT FALSE COMMENT 'Whether this setting is required',
+  `is_readonly` BOOLEAN DEFAULT FALSE COMMENT 'If true, cannot be edited via web interface',
+  `category` VARCHAR(100) COMMENT 'Settings category (e.g., Organization, Paths, Email, System)',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_by` VARCHAR(255) COMMENT 'Username of last person to update this setting',
+  INDEX idx_category (category),
+  INDEX idx_config_key (config_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `config`
+  (`config_key`, `value`, `type`, `description`, `usage`, `default_value`,
+   `is_required`, `is_readonly`, `category`, `updated_by`)
+VALUES
+('DOWNLOAD_TOKEN_EXPIRY_DAYS', '5', 'integer', 'Number of days download tokens remain valid', 'Controls how long temporary download links work before they expire.', '5', 0, 0, 'System', 'demo'),
+('REGION', 'HOME', 'string', 'Region or homepage identifier', 'Identifies the primary library location.', 'HOME', 0, 0, 'System', 'demo'),
+('DEBUG', '0', 'boolean', 'Enable debug mode', 'Writes detailed debugging information to application logs.', '0', 0, 0, 'System', 'demo'),
+('CHUNKED_UPLOAD_ENABLED', '1', 'boolean', 'Enable chunked file uploads', 'Allows large files to upload in smaller chunks.', '1', 0, 0, 'Uploads', 'demo'),
+('CHUNK_SIZE_MB', '2', 'integer', 'Size of each upload chunk in megabytes', 'Must fit within PHP and web-server request limits.', '2', 0, 0, 'Uploads', 'demo'),
+('CHUNKED_UPLOAD_THRESHOLD_MB', '7', 'integer', 'File size threshold for chunked uploads', 'Files larger than this value use chunked upload.', '7', 0, 0, 'Uploads', 'demo');
+
 --
 -- Table structure for table `compositions`
 --
@@ -109,6 +141,14 @@ INSERT INTO `compositions` VALUES ('M017','The Nutcracker March','March from Tch
 /*!40000 ALTER TABLE `compositions` ENABLE KEYS */;
 UNLOCK TABLES;
 
+UPDATE `compositions`
+SET `image_path` = NULL
+WHERE `catalog_number` IN ('C001', 'H001', 'J001', 'M002');
+
+UPDATE `compositions`
+SET `image_path` = 'images/demo-score-preview.svg'
+WHERE `catalog_number` = 'M001';
+
 --
 -- Table structure for table `concerts`
 --
@@ -145,6 +185,7 @@ INSERT INTO `concerts` VALUES (7,7,'2025-05-17','Riverside Pavilion','John Smith
 INSERT INTO `concerts` VALUES (8,8,'2025-12-13','Community Center','Mary Johnson','Holiday concert with traditional and contemporary selections');
 INSERT INTO `concerts` VALUES (9,9,'2026-03-21','High School Auditorium','John Smith','Spring classics concert');
 INSERT INTO `concerts` VALUES (10,10,'2026-07-04','City Park Bandstand','John Smith','Independence Day concert');
+INSERT INTO `concerts` VALUES (11,11,DATE_ADD(CURDATE(), INTERVAL 30 DAY),'Community Center','John Smith','Upcoming demo program for home-page and part-delivery walkthroughs');
 /*!40000 ALTER TABLE `concerts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -668,6 +709,8 @@ INSERT INTO `playgram_items` VALUES (19,9,'M014',3);
 INSERT INTO `playgram_items` VALUES (20,10,'M015',1);
 INSERT INTO `playgram_items` VALUES (21,10,'M016',2);
 INSERT INTO `playgram_items` VALUES (22,10,'C004',3);
+INSERT INTO `playgram_items` VALUES (23,11,'R007',1);
+INSERT INTO `playgram_items` VALUES (24,11,'M001',2);
 /*!40000 ALTER TABLE `playgram_items` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -705,6 +748,7 @@ INSERT INTO `playgrams` VALUES (7,'Spring Marches','Traditional and modern march
 INSERT INTO `playgrams` VALUES (8,'Holiday Concert 2025','Traditional and contemporary holiday music for concert band','2025-12-13',1);
 INSERT INTO `playgrams` VALUES (9,'Spring Classics 2026','A program of major works and concert marches','2026-03-21',1);
 INSERT INTO `playgrams` VALUES (10,'Independence Day 2026','American marches and concert works for the summer bandstand','2026-07-04',1);
+INSERT INTO `playgrams` VALUES (11,'Upcoming Demo Program','A future-dated program for home-page and part-delivery walkthroughs',DATE_ADD(CURDATE(), INTERVAL 30 DAY),1);
 /*!40000 ALTER TABLE `playgrams` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -743,11 +787,7 @@ CREATE TABLE `recordings` (
 
 LOCK TABLES `recordings` WRITE;
 /*!40000 ALTER TABLE `recordings` DISABLE KEYS */;
-INSERT INTO `recordings` VALUES (1,'M001',1,'El Capitan - Live Recording','Community Concert Band','CB','recordings/M001_20240704.mp3','Excellent performance with crisp articulation and good balance','John Philip Sousa','',1);
-INSERT INTO `recordings` VALUES (2,'M002',1,'Stars and Stripes Forever - Live','Community Concert Band','CB','recordings/M002_20240704.mp3','Outstanding piccolo solo by Sarah Williams','John Philip Sousa','',1);
-INSERT INTO `recordings` VALUES (3,'H001',2,'A Christmas Festival - Live','Community Concert Band','CB','recordings/H001_20231220.mp3','Beautiful holiday concert with full choir accompaniment','Traditional','Leroy Anderson',1);
-INSERT INTO `recordings` VALUES (4,'C001',3,'William Tell Overture - Live','Community Concert Band','CB','recordings/C001_20240315.mp3','Challenging piece performed with great skill','Gioachino Rossini','Various',1);
-INSERT INTO `recordings` VALUES (5,'J001',4,'In the Mood - Live','Community Concert Band','CB','recordings/J001_20240214.mp3','Swinging performance with great saxophone section','Joe Garland','Various',1);
+INSERT INTO `recordings` VALUES (1,NULL,1,'Synthetic demo audio sample','AllanaCrusis Demo',NULL,'demo-playback.mp3','Generated audio for playback testing only; this is not a concert recording',NULL,NULL,1);
 /*!40000 ALTER TABLE `recordings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -809,6 +849,20 @@ INSERT INTO `section_part_types` VALUES (3,32);
 INSERT INTO `section_part_types` VALUES (3,33);
 INSERT INTO `section_part_types` VALUES (3,34);
 INSERT INTO `section_part_types` VALUES (3,35);
+INSERT INTO `section_part_types` VALUES (2,231);
+INSERT INTO `section_part_types` VALUES (1,232);
+INSERT INTO `section_part_types` VALUES (2,233);
+INSERT INTO `section_part_types` VALUES (2,234);
+INSERT INTO `section_part_types` VALUES (2,235);
+INSERT INTO `section_part_types` VALUES (2,236);
+INSERT INTO `section_part_types` VALUES (1,237);
+INSERT INTO `section_part_types` VALUES (2,238);
+INSERT INTO `section_part_types` VALUES (2,239);
+INSERT INTO `section_part_types` VALUES (2,240);
+INSERT INTO `section_part_types` VALUES (1,241);
+INSERT INTO `section_part_types` VALUES (1,242);
+INSERT INTO `section_part_types` VALUES (1,243);
+INSERT INTO `section_part_types` VALUES (5,244);
 /*!40000 ALTER TABLE `section_part_types` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -837,13 +891,32 @@ CREATE TABLE `sections` (
 
 LOCK TABLES `sections` WRITE;
 /*!40000 ALTER TABLE `sections` DISABLE KEYS */;
-INSERT INTO `sections` VALUES (1,'Woodwinds','Flutes, oboes, clarinets, saxophones, bassoons',1,NULL);
+INSERT INTO `sections` VALUES (1,'Woodwinds','Flutes, oboes, clarinets, saxophones, bassoons',1,3);
 INSERT INTO `sections` VALUES (2,'Brass','Trumpets, horns, trombones, euphoniums, tubas',1,NULL);
 INSERT INTO `sections` VALUES (3,'Percussion','Timpani, drums, mallet instruments, accessories',1,NULL);
 INSERT INTO `sections` VALUES (4,'Strings','Violins, violas, cellos, double basses',1,NULL);
 INSERT INTO `sections` VALUES (5,'Other','Special instruments and soloists',1,NULL);
 /*!40000 ALTER TABLE `sections` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `section_instruments`
+--
+
+CREATE TABLE `section_instruments` (
+  `id_section` int(10) unsigned NOT NULL COMMENT 'Section ID',
+  `id_instrument` int(10) unsigned NOT NULL COMMENT 'Instrument ID',
+  PRIMARY KEY (`id_section`, `id_instrument`),
+  KEY `fk_section_instruments_section` (`id_section`),
+  KEY `fk_section_instruments_instrument` (`id_instrument`),
+  CONSTRAINT `fk_section_instruments_section` FOREIGN KEY (`id_section`) REFERENCES `sections` (`id_section`) ON DELETE CASCADE,
+  CONSTRAINT `fk_section_instruments_instrument` FOREIGN KEY (`id_instrument`) REFERENCES `instruments` (`id_instrument`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci COMMENT='Links sections to instruments (many-to-many)';
+
+INSERT INTO `section_instruments` (`id_section`, `id_instrument`) VALUES
+(1,1),(1,2),(1,3),(1,4),(1,5),(1,6),(1,7),(1,8),(1,9),(1,10),(1,11),
+(2,12),(2,13),(2,14),(2,15),(2,16),(2,17),(2,18),(2,19),(2,250),
+(3,20),(3,21),(3,22),(3,23),(3,24),(3,25),(3,26),(3,27),(3,28),(3,29),(3,30);
 
 --
 -- Table structure for table `users`

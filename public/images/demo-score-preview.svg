@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-labelledby="title description">
+  <title id="title">Synthetic demo score preview</title>
+  <desc id="description">A generated placeholder graphic for testing composition image display. It is not a score excerpt.</desc>
+  <rect width="720" height="420" fill="#f7f4ec"/>
+  <rect x="28" y="28" width="664" height="364" rx="12" fill="#fffdf8" stroke="#d7d0c2" stroke-width="2"/>
+  <text x="60" y="82" fill="#24364b" font-family="sans-serif" font-size="26" font-weight="700">DEMO SCORE PREVIEW</text>
+  <text x="60" y="112" fill="#5e6b78" font-family="sans-serif" font-size="15">Synthetic placeholder - not a score excerpt</text>
+  <g stroke="#89939b" stroke-width="2">
+    <path d="M70 190h580M70 210h580M70 230h580M70 250h580M70 270h580"/>
+  </g>
+  <g fill="#385a72" stroke="#385a72" stroke-width="4">
+    <ellipse cx="145" cy="250" rx="10" ry="7" transform="rotate(-18 145 250)"/>
+    <path d="M154 249v-47"/>
+    <ellipse cx="220" cy="230" rx="10" ry="7" transform="rotate(-18 220 230)"/>
+    <path d="M229 229v-47"/>
+    <ellipse cx="295" cy="210" rx="10" ry="7" transform="rotate(-18 295 210)"/>
+    <path d="M304 209v-47"/>
+    <ellipse cx="370" cy="230" rx="10" ry="7" transform="rotate(-18 370 230)"/>
+    <path d="M379 229v-47"/>
+    <ellipse cx="445" cy="250" rx="10" ry="7" transform="rotate(-18 445 250)"/>
+    <path d="M454 249v-47"/>
+    <ellipse cx="520" cy="230" rx="10" ry="7" transform="rotate(-18 520 230)"/>
+    <path d="M529 229v-47"/>
+  </g>
+  <rect x="60" y="316" width="600" height="42" rx="6" fill="#e9eef1"/>
+  <text x="360" y="343" text-anchor="middle" fill="#384957" font-family="sans-serif" font-size="15">Display fixture for the demo database</text>
+</svg>

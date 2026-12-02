@@ -14,6 +14,7 @@ if (isset($_SESSION['username'])) {
 require_once(__DIR__ . "/../config/config.php");
 require_once(__DIR__. "/includes/navbar.php");
 require_once(__DIR__ . "/includes/functions.php");
+require_once(__DIR__ . "/includes/library_stats.php");
 
 ferror_log("RUNNING statistics.php");
 
@@ -23,50 +24,9 @@ $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 // Get summary statistics
 $stats = array();
 
-// Compositions statistics
-$sql = "SELECT 
-    COUNT(*) as total_compositions,
-    COUNT(CASE WHEN enabled = 1 THEN 1 END) as enabled_compositions,
-    AVG(grade) as avg_grade,
-    COUNT(CASE WHEN last_performance_date IS NOT NULL THEN 1 END) as performed_compositions
-FROM compositions";
-$res = mysqli_query($f_link, $sql);
-$stats['compositions'] = mysqli_fetch_assoc($res);
-ferror_log("Returned ". mysqli_num_rows($res)." counts for compositions");
-// Parts statistics
-$sql = "SELECT 
-    COUNT(*) as total_parts,
-    COUNT(DISTINCT catalog_number) as compositions_with_parts,
-    AVG(page_count) as avg_page_count,
-    SUM(originals_count) as total_originals,
-    SUM(copies_count) as total_copies
-FROM parts";
-$res = mysqli_query($f_link, $sql);
-$stats['parts'] = mysqli_fetch_assoc($res);
-ferror_log("Returned ". mysqli_num_rows($res)." counts for parts");
-// Recordings statistics
-$sql = "SELECT 
-    COUNT(*) as total_recordings,
-    COUNT(DISTINCT catalog_number) as recorded_compositions,
-    COUNT(DISTINCT id_concert) as recording_sessions
-FROM recordings WHERE 1=1";
-$res = mysqli_query($f_link, $sql);
-if ($res) {
-    $stats['recordings'] = mysqli_fetch_assoc($res);
-} else {
-    $stats['recordings'] = array('total_recordings' => 0, 'recorded_compositions' => 0, 'recording_sessions' => 0);
-}
-// Concerts statistics  
-$sql = "SELECT 
-    COUNT(*) as total_concerts,
-    COUNT(DISTINCT DATE(performance_date)) as concert_dates
-FROM concerts WHERE 1=1";
-$res = mysqli_query($f_link, $sql);
-if ($res) {
-    $stats['concerts'] = mysqli_fetch_assoc($res);
-} else {
-    $stats['concerts'] = array('total_concerts' => 0, 'concert_dates' => 0);
-}
+// Compositions, parts, recordings, concerts (shared with the front page)
+$stats = library_summary_stats($f_link);
+
 // Ensembles, Genres, Part Types statistics
 $sql = "SELECT COUNT(*) as total FROM ensembles WHERE enabled = 1";
 $res = mysqli_query($f_link, $sql);

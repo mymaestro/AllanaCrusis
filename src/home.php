@@ -11,7 +11,6 @@ ferror_log("RUNNING home.php");
 
 $roles        = home_visitor_roles();
 $is_librarian = (bool)array_intersect($roles, ['librarian', 'administrator']);
-$is_browser   = (bool)array_intersect($roles, ['guest', 'user']);
 
 $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
@@ -61,26 +60,6 @@ if ($is_librarian) {
         while ($row = mysqli_fetch_assoc($res)) {
             $recent_parts_activity[] = $row;
         }
-    }
-}
-
-// A random composition and recording for guests and members (moved from the landing page)
-$pick_composition = null;
-$pick_recording   = null;
-if ($is_browser) {
-    $sql = "SELECT name, composer FROM compositions WHERE enabled = 1 ORDER BY RAND() LIMIT 1";
-    if ($res = mysqli_query($f_link, $sql)) {
-        $pick_composition = mysqli_fetch_assoc($res);
-    }
-    $sql = "SELECT r.name AS recording_name, r.composer, r.link,
-                   c.name AS composition_name, con.venue, con.performance_date
-            FROM recordings r
-            LEFT JOIN compositions c ON r.catalog_number = c.catalog_number
-            LEFT JOIN concerts con ON r.id_concert = con.id_concert
-            WHERE r.enabled = 1
-            ORDER BY RAND() LIMIT 1";
-    if ($res = mysqli_query($f_link, $sql)) {
-        $pick_recording = mysqli_fetch_assoc($res);
     }
 }
 
@@ -135,43 +114,6 @@ function home_section_detail(string $key, array $ctx): string
                                 <a href="<?php echo htmlspecialchars($card['url']); ?>" class="stretched-link fw-semibold"><?php echo $card['label']; ?></a>
                                 <div class="small text-muted"><?php echo $card['blurb']; ?></div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-                <?php } ?>
-            </div>
-        </section>
-        <?php } ?>
-
-        <?php if ($is_browser && ($pick_composition || $pick_recording)) { ?>
-        <section class="mt-5" aria-labelledby="h-picks">
-            <h2 id="h-picks" class="h4 mb-3">From the library</h2>
-            <div class="row row-cols-1 row-cols-md-2 g-3">
-                <?php if ($pick_composition) { ?>
-                <div class="col">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h3 class="h6 text-muted text-uppercase">Today's composition</h3>
-                            <p class="mb-0"><strong><em><?php echo htmlspecialchars($pick_composition['name'] ?? ''); ?></em></strong>
-                                <?php if (!empty($pick_composition['composer'])) { ?><br>by <?php echo htmlspecialchars($pick_composition['composer']); ?><?php } ?></p>
-                        </div>
-                    </div>
-                </div>
-                <?php } ?>
-                <?php if ($pick_recording) {
-                    $title = $pick_recording['recording_name'] ?: $pick_recording['composition_name'];
-                    $play  = !empty($pick_recording['link']) ? ORGRECORDINGS . $pick_recording['performance_date'] . '/' . $pick_recording['link'] : ''; ?>
-                <div class="col">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h3 class="h6 text-muted text-uppercase">Today's recording</h3>
-                            <p class="mb-0"><strong><em>
-                                <?php if ($play) { ?><a href="<?php echo htmlspecialchars($play); ?>" target="_blank" rel="noopener"><?php echo htmlspecialchars($title ?? ''); ?></a>
-                                <?php } else { echo htmlspecialchars($title ?? ''); } ?></em></strong>
-                                <?php if (!empty($pick_recording['composer'])) { ?><br>by <?php echo htmlspecialchars($pick_recording['composer']); ?><?php } ?>
-                                <?php if (!empty($pick_recording['venue']) && !empty($pick_recording['performance_date'])) { ?>
-                                <br><small class="text-muted">Recorded at <?php echo htmlspecialchars($pick_recording['venue']); ?> on <?php echo date('F j, Y', strtotime($pick_recording['performance_date'])); ?></small>
-                                <?php } ?></p>
                         </div>
                     </div>
                 </div>

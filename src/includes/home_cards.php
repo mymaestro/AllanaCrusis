@@ -64,7 +64,7 @@ const HOME_CARDS = [
         'group' => 'up_next', 'label' => 'Export the concert program',
         'blurb' => 'Repertoire, credits, and notes for the printed program',
         'icon'  => 'fas fa-file-export',
-        'url'   => '/index.php?action=fetch_program_export&format=text&id_playgram={id_playgram}',
+        'url'   => '/index.php?action=fetch_program_export&format=json&id_playgram={id_playgram}',
         'roles' => ['librarian', 'administrator'], 'needs' => 'next_program',
     ],
     [

@@ -134,10 +134,89 @@ if ($rows_updated !== 1) {
 mysqli_close($f_link);
 
 ferror_log("Serving ZIP file: " . $zip_path);
-// Serve ZIP file
+
+@ignore_user_abort(false);
+@set_time_limit(0);
+while (ob_get_level()) {
+    ob_end_clean();
+}
+
+$fileSize = filesize($zip_path);
+if ($fileSize === false || $fileSize < 0) {
+    ferror_log("Could not determine ZIP file size: " . $zip_path);
+    http_response_code(500);
+    echo 'Could not read the file.';
+    exit;
+}
+
+$start = 0;
+$end = $fileSize - 1;
+$statusCode = 200;
+
+header('Accept-Ranges: bytes');
 header('Content-Type: application/zip');
 header('Content-Disposition: attachment; filename="' . basename($zip_path) . '"');
-header('Content-Length: ' . filesize($zip_path));
 header('Cache-Control: no-store, no-cache, must-revalidate');
-readfile($zip_path);
+header('X-Content-Type-Options: nosniff');
+
+if (isset($_SERVER['HTTP_RANGE']) && preg_match('/^bytes=(\d*)-(\d*)$/', trim($_SERVER['HTTP_RANGE']), $matches)) {
+    if ($matches[1] === '' && $matches[2] !== '') {
+        $suffixLength = (int)$matches[2];
+        if ($suffixLength <= 0) {
+            http_response_code(416);
+            header('Content-Range: bytes */' . $fileSize);
+            exit;
+        }
+        $start = max(0, $fileSize - $suffixLength);
+        $end = $fileSize - 1;
+    } elseif ($matches[1] !== '') {
+        $start = (int)$matches[1];
+        if ($matches[2] !== '') {
+            $requestedEnd = (int)$matches[2];
+            $end = min($requestedEnd, $fileSize - 1);
+        } else {
+            $end = $fileSize - 1;
+        }
+    }
+
+    if ($start > $end || $start >= $fileSize) {
+        http_response_code(416);
+        header('Content-Range: bytes */' . $fileSize);
+        exit;
+    }
+
+    $statusCode = 206;
+    header('Content-Range: bytes ' . $start . '-' . $end . '/' . $fileSize);
+}
+
+http_response_code($statusCode);
+$length = $end - $start + 1;
+header('Content-Length: ' . $length);
+
+$handle = fopen($zip_path, 'rb');
+if ($handle === false) {
+    ferror_log("Could not open ZIP file for streaming: " . $zip_path);
+    http_response_code(500);
+    echo 'Could not read the file.';
+    exit;
+}
+
+if ($start > 0) {
+    fseek($handle, $start);
+}
+
+$remaining = $length;
+while ($remaining > 0 && !feof($handle)) {
+    $chunk = fread($handle, min(1024 * 1024, $remaining));
+    if ($chunk === false) {
+        break;
+    }
+    echo $chunk;
+    $remaining -= strlen($chunk);
+    if (ob_get_level() === 0) {
+        flush();
+    }
+}
+
+fclose($handle);
 exit;

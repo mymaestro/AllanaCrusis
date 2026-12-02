@@ -42,6 +42,10 @@ if ($action === 'update_token_email') {
 mysqli_close($f_link);
 
 function createCompositionZip($f_link, $catalog_number) {
+    @ignore_user_abort(true);
+    @set_time_limit(0);
+    @ini_set('max_execution_time', '0');
+
     $sql = "SELECT c.name AS composition_name, pt.name AS part_name, p.image_path
             FROM compositions c
             JOIN parts p ON p.catalog_number = c.catalog_number

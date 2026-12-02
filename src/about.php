@@ -208,7 +208,7 @@
                   <dd>The front page, reached from the logo at the top left. It shows how many compositions, parts, recordings, and concerts the library holds, and a randomly chosen composition and recording. Select any count to open that list, or select <em>Open the library</em> to go to Home. Anyone can view this page.</dd>
 
                   <dt><a href="/home"><i class="fa fa-home"></i> Home</a></dt>
-                  <dd>Your starting point for work in the library. Large cards are grouped by task: maintaining the library, preparing and distributing music, managing performances, and supporting tools. You see only the cards for what your role can do.
+                  <dd>Your starting point for work in the library. Large cards are grouped by task: maintaining the library, preparing and distributing music, and managing performances. You see only the cards for what your role can do. Supporting data such as ensembles, genres, and instruments, along with administration pages, stay in the <strong>Materials</strong> menu.
                     <ul class="mb-0">
                       <li><strong>Up next</strong> shows the playgram with the nearest upcoming first performance date. Librarians get shortcuts to review the program, deliver parts, and export the program as JSON.</li>
                       <li><strong>Just performed</strong> appears for three weeks after a program's first performance, with a shortcut to add the concert's recordings.</li>

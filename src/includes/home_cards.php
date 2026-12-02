@@ -41,7 +41,6 @@ const HOME_GROUPS = [
     'maintain'   => 'Maintain the library',
     'distribute' => 'Prepare and distribute music',
     'perform'    => 'Manage performances',
-    'support'    => 'Supporting tools',
 ];
 
 const HOME_CARDS = [
@@ -175,38 +174,6 @@ const HOME_CARDS = [
         'blurb' => 'Audio from past performances',
         'icon'  => 'fas fa-microphone', 'url' => '/recordings',
         'roles' => ['librarian', 'administrator'],
-    ],
-
-    // ---- Supporting tools -----------------------------------------------
-    [
-        'group' => 'support', 'label' => 'Supporting data',
-        'blurb' => 'Instruments, part types, ensembles, genres, paper sizes',
-        'icon'  => 'fas fa-database', 'url' => '/instruments',   // TODO: or a small hub page
-        'roles' => ['librarian', 'administrator'],
-    ],
-    [
-        'group' => 'support', 'label' => 'Enable or disable records',
-        'blurb' => 'Hide items without deleting them',
-        'icon'  => 'fas fa-toggle-on', 'url' => '/enable_disable_manager',
-        'roles' => ['librarian'],
-    ],
-    [
-        'group' => 'support', 'label' => 'Library statistics',
-        'blurb' => 'Counts and charts for the whole library',
-        'icon'  => 'fas fa-chart-bar', 'url' => '/statistics',
-        'roles' => ['librarian', 'administrator'],
-    ],
-    [
-        'group' => 'support', 'label' => 'Users',
-        'blurb' => 'Accounts, roles, and verifications',
-        'icon'  => 'fas fa-users', 'url' => '/users',
-        'roles' => ['administrator'],
-    ],
-    [
-        'group' => 'support', 'label' => 'Settings',
-        'blurb' => 'Library-wide configuration',
-        'icon'  => 'fas fa-cog', 'url' => '/settings',
-        'roles' => ['administrator'],
     ],
 ];
 

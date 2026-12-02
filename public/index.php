@@ -38,6 +38,7 @@ $urlMap = [
    '/search' => 'search.php',
    '/sections' => 'sections.php',
    '/settings' => 'settings.php',
+   '/statistics' => 'statistics.php',
    '/terms-conditions' => 'terms-conditions.php',
    '/users' => 'users.php',
    '/verify_email' => 'verify_email.php',

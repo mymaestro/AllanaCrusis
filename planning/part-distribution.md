@@ -18,8 +18,9 @@ an automatic synchronization feature.
 
 - The part-delivery page generates section ZIPs for a selected playgram from
   the PDFs currently on file. Parts without PDFs are not included.
-- Librarians can work with all enabled sections; section leaders are limited
-  to sections they lead.
+- Part delivery is librarian-only and covers all enabled sections. Section
+  leaders and members get section access through Drupal, not AllanaCrusis
+  (an earlier, unfinished section-leader mode was removed in Dec 2026).
 - Email links use one-time download tokens, require a confirmation action, and
   expire according to `DOWNLOAD_TOKEN_EXPIRY_DAYS` (default: five days).
 - ZIP downloads stream the file and support HTTP byte ranges, including large

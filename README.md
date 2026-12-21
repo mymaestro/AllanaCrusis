@@ -76,16 +76,22 @@ Whether you're managing a small community band library or a large institutional 
 ### Step 1: Download and Setup Files
 
 ```bash
-# Clone to your web server's document root
-cd /var/www/html
+# Clone the application
+cd /var/www
 git clone https://github.com/mymaestro/AllanaCrusis.git
 cd AllanaCrusis
 
+# Install optional SMTP support (required only when MAIL_SMTP_HOST is configured)
+composer install --no-dev
+
 # Set proper permissions
 chmod 755 .
-chmod -R 755 src/includes/
-chmod -R 777 public/files/  # For file uploads
+chmod -R 755 public/files/
 ```
+
+Configure your web server with the repository's `public/` directory as the
+document root (for example, `/var/www/AllanaCrusis/public`). The application
+uses `public/index.php` as its front controller.
 
 ### Serving audio files (FLAC, MP3, OGG)
 
@@ -182,13 +188,19 @@ Edit `config.php` with your settings. Key options include:
 - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_CHARSET`: Database connection settings
 - `REGION`: Default region/homepage
 - `DEBUG`: Set to 1 for verbose error logging
+- `DOWNLOAD_TOKEN_EXPIRY_DAYS`: Lifetime of one-time part-download links
+- `MAIL_SMTP_HOST` and related `MAIL_SMTP_*` values: Optional authenticated
+  SMTP configuration. Leave `MAIL_SMTP_HOST` empty to use PHP's `mail()`.
+
+The `MAIL_SMTP_*` values are stored only in `config.php`, not in the database.
+Run `composer install --no-dev` when enabling SMTP.
 
 ### Step 4: File Permissions and Directories
 
 Ensure the web server can write to upload directories:
 
 ```bash
-mkdir -p public/files/recordings /files/parts /files/distributions
+mkdir -p public/files/recordings files/parts files/distributions
 chmod -R 755 public/files/
 chmod -R 755 files/
 chown -R www-data:www-data public/files/  # Use your web server user
@@ -323,8 +335,9 @@ If you're not familiar with large group music organization, here are key concept
 **Main Pages:**
 - **Home page** - Overview statistics and quick access
 - **Search** - Browse and search your library
-- **Enter** - Data entry and management (librarians only)
-- **Reports** - Generated lists and statistics
+- **Materials** - Compositions, concerts, parts, recordings, reports, and statistics
+- **Reports** - Inventory and maintenance reports
+- **Statistics** - Collection and performance analytics
 
 **Data Management:**
 - **Compositions** - Main music catalog
@@ -356,7 +369,7 @@ max_execution_time = 300
 mysqldump -u allanaCrusis -p allanaCrusis > backup_$(date +%Y%m%d).sql
 
 # File backup  
-tar -czf files_backup_$(date +%Y%m%d).tar.gz files/
+tar -czf files_backup_$(date +%Y%m%d).tar.gz public/files/ files/ config/config.php
 ```
 
 ### Security Best Practices
@@ -365,7 +378,7 @@ tar -czf files_backup_$(date +%Y%m%d).tar.gz files/
 3. **Regular backups** of database and files
 4. **Limit file upload types** to audio formats and PDFs only
 5. **Keep PHP and database updated**
-6. **Store parts and recordings outside the web root** and use the secure download handler
+6. **Store private parts and distributions outside the web root** and use the secure download handler; public recordings are intentionally served from `public/files/`
 7. **Centralized role-based access control** ensures only authorized users can access sensitive features
 8. **Protect your parts directory** with an htaccess file if you must store files inside the web root
 
@@ -485,43 +498,3 @@ Future enhancements may include:
 
 **Migration Note:**
 If you are upgrading from the original `musicLibraryDB`, review the new routing and directory structure. Update your Apache configuration to set the document root to the `public/` directory and use the provided `.htaccess` for clean URLs.
-
-# Change into your local repository directory
-cd /path/to/your/local/repo
-
-# Update the remote origin
-git remote set-url origin https://github.com/username/AllanaCrusis.git
-
-# Push your existing code to the new repository
-git push -u origin main
-
----
-Additional Recommendations for Better Deliverability
-To further improve email deliverability, consider these server-level improvements:
-
-1. SPF Record
-Add this TXT record to your domain DNS:
-`v=spf1 a mx include:_spf.google.com ~all`
-
-2. DKIM Signing
-Set up DKIM keys on your mail server to digitally sign outgoing emails.
-
-3. DMARC Policy
-Add a DMARC record to your DNS:
-
-`v=DMARC1; p=quarantine; rua=mailto:librarian@musicLibraryDB.com`
-
-4. Reverse DNS (PTR Record)
-Ensure your server's IP has a proper reverse DNS record pointing to your domain.
-
-5. Consider Third-Party Email Service
-For maximum deliverability, consider using services like:
-
-SendGrid
-Mailgun
-Amazon SES
-Postmark
-
-These services have better reputation and deliverability rates than server-based PHP mail().
-
-The improvements I've made to sound.php will significantly reduce the chances of emails going to spam folders while maintaining security and preventing abuse.

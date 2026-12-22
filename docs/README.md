@@ -48,14 +48,25 @@ docs/
 ├── _config.yml          # Jekyll configuration
 ├── Gemfile              # Ruby dependencies
 ├── index.md             # Homepage
+├── getting-started.md   # Initial user orientation
+├── getting-access.md    # Accounts and roles
+├── search.md            # Search and filtering
+├── supporting-data.md   # Supporting library data
+├── compositions.md      # Composition management
+├── instrumentation.md   # Instruments and sections
+├── parts.md             # Part management
+├── concerts-recordings.md
+├── distribution.md      # Secure part delivery
+├── admin-guide.md       # Administrator documentation
+├── troubleshooting.md   # Common problems and solutions
+├── api-docs.md          # Application endpoint documentation
 ├── user-guide.md        # Complete user documentation
-├── api-docs.md          # API documentation (placeholder)
 └── README.md            # This file
 ```
 
 ## Updating documentation
 
-### adding New Pages
+### Adding New Pages
 1. Create a new `.md` file in the `/docs` directory
 2. Add front matter at the top:
    ```yaml
@@ -66,7 +77,7 @@ docs/
    ```
 3. Add the page to navigation in `_config.yml` if needed
 
-### editing Existing Content
+### Editing Existing Content
 - Edit the `.md` files directly
 - Changes will be automatically deployed when pushed to GitHub
 - For local testing, run `bundle exec jekyll serve`
@@ -87,13 +98,13 @@ Popular Jekyll themes for documentation:
 
 ## Maintenance
 
-### regular Updates
+### Regular Updates
 - Keep user guide synchronized with application changes
 - Update version information and feature lists
 - Review and update external links
 - Add new troubleshooting information as needed
 
-### monitoring
+### Monitoring
 - Check GitHub Pages build status in repository settings
 - Monitor site analytics if configured
 - Review user feedback and update documentation accordingly

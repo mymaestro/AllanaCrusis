@@ -40,12 +40,18 @@ Whether you're managing a small community band library or a large institutional 
 - **Librarians**: Jump to [Composition Management](compositions.html) or [Parts Management](parts.html)
 - **Administrators**: Review [Admin Functions](admin-guide.html) and [User Management](admin-guide.html#user-management)
 
-## Recent updates (October 2025)
+## Recent updates (December 2026)
 
-- **Enhanced Search**: Real-time filtering across all data tables
-- **Composer Normalization**: Automatic "Last, First" formatting with autocomplete
-- **UI Improvements**: Responsive design and better mobile support
-- **Performance**: Faster loading and optimized database queries
+- **Secure Part Delivery**: Librarians can prepare distributions and share
+  expiring, one-time download links without exposing private parts files
+- **Demo Setup**: The demo database includes section assignments, an upcoming
+  program, and synthetic media examples for evaluating the system
+- **Optional SMTP**: Administrators can configure authenticated SMTP in
+  `config.php`, or continue using PHP's built-in `mail()` function
+- **ACB Annual Reporting**: Generate annual Association of Concert Bands
+  performance reports and export the results as CSV
+- **Enhanced Search**: Real-time filtering, composer normalization, and
+  responsive tables improve library browsing and data entry
 
 ## Getting help
 

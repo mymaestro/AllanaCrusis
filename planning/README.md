@@ -11,3 +11,5 @@ documentation in `docs/`.
   options; no provider selected.
 - [Part distribution](part-distribution.md) — Drupal-first section access,
   with AllanaCrusis tokenized ZIP delivery as a fallback.
+- [Documentation rewrite](documentation-rewrite.md) — rebuild the GitHub Pages
+  user docs around roles and tasks, with just-the-docs and fresh screenshots.

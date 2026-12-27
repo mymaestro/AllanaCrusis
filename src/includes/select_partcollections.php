@@ -7,8 +7,8 @@ ferror_log("Running select_partcollections.php with POST data: ". print_r($_POST
 if (isset($_POST['id_part_type_key']) && isset($_POST['catalog_number_key']) && isset($_POST['id_instrument_key'])) {
     $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
     $catalog_number_key = mysqli_real_escape_string($f_link, $_POST['catalog_number_key']);
-    $id_part_type_key = mysqli_real_escape_string($f_link, $_POST['id_part_type_key']);
-    $id_instrument_key = mysqli_real_escape_string($f_link, $_POST['id_instrument_key']);
+    $id_part_type_key = intval($_POST['id_part_type_key']);
+    $id_instrument_key = intval($_POST['id_instrument_key']);
 
     $output = '
     <div class="table-responsive">

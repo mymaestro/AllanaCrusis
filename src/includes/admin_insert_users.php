@@ -32,7 +32,7 @@ if(!empty($_POST)) {
         username = '$username',
         address = '$address',
         roles = '$roles'
-        WHERE id_users='".$_POST["id_users_hold"]."'";
+        WHERE id_users=".intval($_POST["id_users_hold"]);
         $message = "user $name updated";
     } elseif($_POST["update"] == "add") {
         $sql = "

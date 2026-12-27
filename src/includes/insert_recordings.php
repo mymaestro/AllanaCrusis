@@ -230,7 +230,7 @@ if(!empty($_POST)) {
         composer = '$composer',
         arranger = '$arranger',
         enabled = $enabled
-        WHERE id_recording='".$_POST["id_recording"]."'";
+        WHERE id_recording=".intval($_POST["id_recording"]);
         $message = 'Data Updated';
     } elseif($_POST["update"] == "add") {
         $sql = "

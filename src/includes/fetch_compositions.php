@@ -7,6 +7,12 @@ ferror_log("Running fetch_compositions.php");
 $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
 if(isset($_POST["catalog_number"])) {
+    // Full record (all columns) is for the librarian edit form only
+    if (!f_canManageLibrary()) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Not authorized']);
+        exit;
+    }
     $catalog_number = mysqli_real_escape_string($f_link, $_POST['catalog_number']);
     $sql = "SELECT * FROM compositions WHERE catalog_number = '".$catalog_number."'";
     ferror_log("Fetching composition details for catalog number: " . $catalog_number);
@@ -149,35 +155,49 @@ if(isset($_POST["catalog_number"])) {
                 </thead>
                 <tbody id="compositions-tbody">';
 
+    // Guests see enabled compositions only
+    $conditions = [];
+    if (f_isGuest()) {
+        $conditions[] = "c.enabled = 1";
+    }
+    // Turn a filter value (JSON array or single value) into a quoted SQL list
+    $sqlList = function ($raw) use ($f_link) {
+        $values = json_decode((string) $raw, true);
+        if (!is_array($values)) {
+            $values = [(string) $raw];
+        }
+        $quoted = [];
+        foreach ($values as $v) {
+            if (is_scalar($v) && $v !== '') {
+                $quoted[] = "'" . mysqli_real_escape_string($f_link, (string) $v) . "'";
+            }
+        }
+        return $quoted ? '(' . implode(',', $quoted) . ')' : null;
+    };
+
     if (isset($_POST["submitButton"])) {
-        $jcode = array("[","]");
-        $pcode = array("(",")");
-        $extra_search = "";
         if(!empty($_POST["search"])){
             $search = mysqli_real_escape_string($f_link, $_POST['search']);
-            $extra_search .= " MATCH(c.name, c.description, c.composer, c.arranger, c.comments)
-            AGAINST( '".$search."' IN NATURAL LANGUAGE MODE)";
+            if (f_isGuest()) {
+                // Comments are private, so guests don't search them
+                $like = addcslashes($search, '%_');
+                $conditions[] = "(c.name LIKE '%".$like."%' OR c.description LIKE '%".$like."%'
+                                  OR c.composer LIKE '%".$like."%' OR c.arranger LIKE '%".$like."%')";
+            } else {
+                $conditions[] = "MATCH(c.name, c.description, c.composer, c.arranger, c.comments)
+                AGAINST( '".$search."' IN NATURAL LANGUAGE MODE)";
+            }
         }
-        if(!empty($_POST["ensemble"])){
-            $result = str_replace($jcode, $pcode, mysqli_real_escape_string($f_link, $_POST['ensemble']));
-            $result = str_replace('\"', "'", $result);
-            ferror_log("ENSEMBLE: ". $result);
-            if (!empty($extra_search)) { $extra_search .= " AND ";}
-            $extra_search .= " ensemble in ".$result;
-        } else ferror_log("No ensemble");
-        if(!empty($_POST["genre"])){
-            $result = str_replace($jcode, $pcode, mysqli_real_escape_string($f_link, $_POST['genre']));
-            $result = str_replace('\"', "'", $result);
-            if (!empty($extra_search)) { $extra_search .= " AND ";}
-            ferror_log("GENRE: ". $result);
-            $extra_search .= " AND genre in ".$result;
-        } else ferror_log("No genre");
-        ferror_log("Search: ".$extra_search);
-        foreach ($_POST as $key => $value)
-            ferror_log($key.'='.$value);
-        if (!empty($extra_search)) {
-            $extra_search = " WHERE " . $extra_search;
+        if(!empty($_POST["ensemble"]) && ($list = $sqlList($_POST["ensemble"]))){
+            $conditions[] = "c.ensemble IN " . $list;
         }
+        if(!empty($_POST["genre"]) && ($list = $sqlList($_POST["genre"]))){
+            $conditions[] = "c.genre IN " . $list;
+        }
+    }
+    $extra_search = $conditions ? " WHERE " . implode(" AND ", $conditions) : "";
+
+    if (isset($_POST["submitButton"])) {
         $sql = "SELECT c.catalog_number,
                        c.name,
                        c.description,
@@ -220,6 +240,7 @@ if(isset($_POST["catalog_number"])) {
                 ON     c.ensemble = e.id_ensemble
                 LEFT OUTER JOIN parts p
                 ON     c.catalog_number = p.catalog_number
+                ". $extra_search ."
                 GROUP  BY c.catalog_number
                 ORDER BY c.last_update DESC;";
     }

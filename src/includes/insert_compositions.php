@@ -113,7 +113,7 @@ if(!empty($_POST)) {
         windrep_link = $windrep_link,
         last_update = CURRENT_TIMESTAMP(),
         enabled = $enabled
-        WHERE catalog_number='".$_POST["catalog_number_hold"]."'";
+        WHERE catalog_number='".mysqli_real_escape_string($f_link, $_POST["catalog_number_hold"])."'";
         $message = 'Composition '.$catalog_number.' updated';
     } elseif($_POST["update"] == "add") {
         $sql = "

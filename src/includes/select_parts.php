@@ -11,7 +11,7 @@ ferror_log("RUNNING select_parts.php with POST data: ". print_r($_POST, true));
 if (isset($_POST["id_part_type"]) && isset($_POST["catalog_number"])) {
     $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
     $catalog_number = mysqli_real_escape_string($f_link, $_POST['catalog_number']);
-    $id_part_type = mysqli_real_escape_string($f_link, $_POST['id_part_type']);
+    $id_part_type = intval($_POST['id_part_type']);
 
     $output = "";
     $sql = "SELECT t.name  'Part',

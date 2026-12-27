@@ -6,7 +6,7 @@ ferror_log("Running fetch_concerts.php with id=". $_POST["id_concert"]);
 
 if(isset($_POST["id_concert"])) {
     $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-    $id_concert = mysqli_real_escape_string($f_link, $_POST["id_concert"]);
+    $id_concert = intval($_POST["id_concert"]);
     $sql = "SELECT * FROM concerts WHERE id_concert = $id_concert ;";
     $res = mysqli_query($f_link, $sql);
     $rowList = mysqli_fetch_array($res);

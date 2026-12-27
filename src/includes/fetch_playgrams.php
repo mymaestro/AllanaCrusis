@@ -9,8 +9,14 @@ $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 ferror_log(print_r($_POST,true));
 
 if(isset($_POST["id_playgram"])) {
+    // Full record is for the librarian edit form only
+    if (!f_canManageLibrary()) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Not authorized']);
+        exit;
+    }
     ferror_log("Fetch playgrams with id=". $_POST["id_playgram"]);
-    $id_playgram = mysqli_real_escape_string($f_link, $_POST["id_playgram"]);
+    $id_playgram = intval($_POST["id_playgram"]);
     $sql = "SELECT * FROM playgrams WHERE id_playgram = ".$id_playgram.";";
     ferror_log("SQL: ". $sql, FERROR_LOG_WARN);
     $res = mysqli_query($f_link, $sql);
@@ -57,6 +63,7 @@ if(isset($_POST["id_playgram"])) {
     FROM playgrams p
     LEFT JOIN playgram_items pi ON p.id_playgram = pi.id_playgram
     LEFT JOIN compositions c ON pi.catalog_number = c.catalog_number
+    " . (f_isGuest() ? "WHERE p.enabled = 1" : "") . "
     GROUP BY
       p.id_playgram, p.name, p.description
     ORDER BY

@@ -27,7 +27,7 @@ if(!empty($_POST)) {
         collation = $collation,
         family = '$family',
         enabled = $enabled
-        WHERE id_instrument='".$_POST["id_instrument"]."'";
+        WHERE id_instrument=".intval($_POST["id_instrument"]);
         $message = 'Data Updated';
     } elseif($_POST["update"] == "add") {
         $sql = "

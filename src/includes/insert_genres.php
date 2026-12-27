@@ -28,7 +28,7 @@ if(!empty($_POST)) {
         name ='$name',
         description = '$description',
         enabled = $enabled
-        WHERE id_genre='".$_POST["id_genre_hold"]."'";
+        WHERE id_genre='".mysqli_real_escape_string($f_link, $_POST["id_genre_hold"])."'";
         $message = 'Data Updated';
     } elseif($_POST["update"] == "add") {
         $sql = "

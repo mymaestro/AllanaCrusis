@@ -11,7 +11,7 @@ if (isset($_POST["catalog_number"])) {
 
     $sql = "SELECT c.catalog_number         'Catalog',
                    c.name                   'Composition',
-                   IF(c.enabled = 1, 'Yes', 'No') 'Enabled',
+                   ".(f_isGuest() ? "" : "IF(c.enabled = 1, 'Yes', 'No') 'Enabled',")."
                    c.description            'Description',
                    c.composer               'Composer',
                    c.arranger               'Arranger',
@@ -32,7 +32,8 @@ if (isset($_POST["catalog_number"])) {
             LEFT JOIN genres g ON c.genre = g.id_genre
             LEFT JOIN ensembles e ON c.ensemble = e.id_ensemble
             LEFT JOIN paper_sizes p ON c.paper_size = p.id_paper_size
-            WHERE  c.catalog_number = '".$catalog_number."'";
+            WHERE  c.catalog_number = '".$catalog_number."'"
+            . (f_isGuest() ? " AND c.enabled = 1" : "");
 
     ferror_log("Getting details for composition with catalog number: ".$catalog_number);
     if ($res = mysqli_query($f_link, $sql)) {
@@ -43,8 +44,8 @@ if (isset($_POST["catalog_number"])) {
         }
         while ($rowList = mysqli_fetch_array($res, MYSQLI_NUM)) {
             for ($row = 0; $row < $col; $row++) {
-                $output .= '<tr><td><strong>'. $fields[$row] . '</strong></td>';
-                $output .= '<td id="'.$fields[$row].'-data">'. $rowList[$row] . '</td></tr>';
+                $output .= '<tr><td><strong>'. htmlspecialchars($fields[$row]) . '</strong></td>';
+                $output .= '<td id="'.htmlspecialchars($fields[$row]).'-data">'. htmlspecialchars((string) $rowList[$row]) . '</td></tr>';
             }
         }
     }

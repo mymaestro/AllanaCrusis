@@ -19,7 +19,7 @@ if(!empty($_POST)) {
         $sql = "UPDATE instruments
                 SET collation = " . $collation;
         $sql .= "
-        WHERE id_instrument = " . $id_instrument . ";";
+        WHERE id_instrument = " . intval($id_instrument) . ";";
         $message = "Data updated.";
         ferror_log("Running SQL: ". $sql, FERROR_LOG_WARN);
         if(mysqli_query($f_link, $sql) or die("Error: update query failed.")) {

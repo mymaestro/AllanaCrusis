@@ -15,7 +15,7 @@ if (!$f_link) {
 if(isset($_POST['id_part_type']) && (isset($_POST['catalog_number']))) { 
     // User selects edit part - keep existing logic for editing
     $catalog_number = mysqli_real_escape_string($f_link, $_POST['catalog_number']);
-    $id_part_type = mysqli_real_escape_string($f_link, $_POST['id_part_type']);
+    $id_part_type = intval($_POST['id_part_type']);
     ferror_log("Edit part:". $catalog_number . " / " . $id_part_type);
 
     $sql = "SELECT  p.catalog_number,

@@ -50,11 +50,34 @@ class PHPdfer
             throw new Exception("Failed to create output file: $newFileName");
         }
 
-        $commandResult = exec(
-            "gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -sOutputFile=\"$newFileName\" \"$pdf\" \"$tempMetaFile\"",
-            $arCommandOutput,
-            $commandStatus
-        );
+        $command = [
+            'gs',
+            '-dSAFER',
+            '-dBATCH',
+            '-dNOPAUSE',
+            '-sDEVICE=pdfwrite',
+            '-sOutputFile=' . $newFileName,
+            $pdf,
+            $tempMetaFile
+        ];
+        $descriptors = [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w']
+        ];
+        $process = proc_open($command, $descriptors, $pipes, null, null, ['bypass_shell' => true]);
+        if (!is_resource($process)) {
+            $metaDataDirector->cleanup();
+            throw new Exception("Failed to start Ghost Script command");
+        }
+
+        fclose($pipes[0]);
+        $commandOutput = stream_get_contents($pipes[1]);
+        $commandError = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $commandStatus = proc_close($process);
+        $arCommandOutput = preg_split('/\R/', trim($commandOutput . "\n" . $commandError), -1, PREG_SPLIT_NO_EMPTY);
         
         // Clean up temporary file
         $metaDataDirector->cleanup();

@@ -184,27 +184,27 @@ require_once(__DIR__ . "/includes/navbar.php");
             <div class="col-12">
                 <form action="index.php?action=email_verification" method="post">
                 <label for="username" class="col-form-label">Username*</label>
-                <input type="text" id="username" name="username" class="form-control<?php echo (!empty($username_err)) ? ' is-invalid' : ''; ?>" placeholder="username" value="<?php echo $username; ?>" required>
+                <input type="text" id="username" name="username" class="form-control<?php echo (!empty($username_err)) ? ' is-invalid' : ''; ?>" placeholder="username" value="<?php echo htmlspecialchars($username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required>
                 <span class="help-block"><?php echo $username_err; ?></span>                            
             </div>
             <div class="col-12">
                 <label for="name" class="col-form-label">Name (First Last)*</label>
-                <input id="name" type="text" name="name" class="form-control<?php echo (!empty($name_err)) ? ' is-invalid' : ''; ?>" placeholder="First Last" value="<?php echo $name; ?>" required>
+                <input id="name" type="text" name="name" class="form-control<?php echo (!empty($name_err)) ? ' is-invalid' : ''; ?>" placeholder="First Last" value="<?php echo htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required>
                 <span class="help-block"><?php echo $name_err; ?></span>
             </div>
             <div class="col-sm-6">
                 <label for="password" class="col-form-label">Password*</label>
-                <input type="password" name="password" class="form-control<?php echo (!empty($password_err)) ? ' is-invalid' : ''; ?>" placeholder="password" value="<?php echo $password; ?>" required>
+                <input type="password" name="password" class="form-control<?php echo (!empty($password_err)) ? ' is-invalid' : ''; ?>" placeholder="password" required>
                 <span class="help-block"><?php echo $password_err; ?></span>
             </div>
             <div class="col-sm-6">
                 <label for="confirm_password" class="col-form-label">Confirm password*</label>
-                <input id="confirm_password" type="password" name="confirm_password" class="form-control<?php echo (!empty($confirm_password_err)) ? ' is-invalid' : ''; ?>" placeholder="repeat password" value="<?php echo $confirm_password; ?>" required>
+                <input id="confirm_password" type="password" name="confirm_password" class="form-control<?php echo (!empty($confirm_password_err)) ? ' is-invalid' : ''; ?>" placeholder="repeat password" required>
                 <span class="help-block"><?php echo $confirm_password_err; ?></span>
             </div>
             <div class="col-12">
                 <label for="address" class="col-form-label">e-mail address*</label>
-                <input type="e-mail" name="address" class="form-control<?php echo (!empty($address_err)) ? ' is-invalid' : ''; ?>" placeholder="username@example.com" value="<?php echo $address; ?>" required>
+                <input type="e-mail" name="address" class="form-control<?php echo (!empty($address_err)) ? ' is-invalid' : ''; ?>" placeholder="username@example.com" value="<?php echo htmlspecialchars($address, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required>
                 <span class="help-block"><?php echo $address_err; ?></span>
             </div>
             <hr class="my-4">

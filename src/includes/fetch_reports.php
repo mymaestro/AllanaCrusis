@@ -6,12 +6,17 @@ require_once(__DIR__ . "/functions.php");
 // DON'T REMOVE THIS - we need to know user roles for some reports
 $u_admin = FALSE;
 $u_librarian = FALSE;
-$u_user = FALSE;
 if (isset($_SESSION['username'])) {
-    $username = $_SESSION['username'];
-    $u_admin = (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'administrator') !== FALSE ? TRUE : FALSE);
-    $u_librarian = (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'librarian') !== FALSE ? TRUE : FALSE);
-    $u_user = (strpos(htmlspecialchars($_SESSION['roles'] ?? ''), 'user') !== FALSE ? TRUE : FALSE);
+    $roles = preg_split('/\s+/', (string) ($_SESSION['roles'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+    $u_admin = in_array('administrator', $roles, TRUE);
+    $u_librarian = in_array('librarian', $roles, TRUE);
+}
+
+if (!$u_librarian && !$u_admin) {
+    http_response_code(isset($_SESSION['username']) ? 403 : 401);
+    header('Content-Type: application/json');
+    echo json_encode(['success' => FALSE, 'message' => 'Access denied. Librarian privileges required.']);
+    exit;
 }
 
 ferror_log("Running fetch_reports.php");

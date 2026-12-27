@@ -13,18 +13,23 @@ if (isset($_POST["id_users"])) {
     <div class="table-responsive">
         <table class="table">';
     while($rowList = mysqli_fetch_array($res)) {
+        $id_user = intval($rowList["id_users"]);
+        $username = htmlspecialchars((string) $rowList["username"], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $name = htmlspecialchars((string) $rowList["name"], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $address = htmlspecialchars((string) $rowList["address"], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $roles = htmlspecialchars((string) $rowList["roles"], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $output .= '
             <tr>
-                <td><h4 class="text-primary">'.$rowList["id_users"].'</h4></td>
-                <td><h4 class="text-info">'.$rowList["username"].'</h4></td>
+                <td><h4 class="text-primary">'.$id_user.'</h4></td>
+                <td><h4 class="text-info">'.$username.'</h4></td>
             </tr>
             <tr>
                 <td><label>Name</label></td>
-                <td>'.$rowList["name"].'</td>
+                <td>'.$name.'</td>
             </tr>
             <tr>
                 <td><label>Address</label></td>
-                <td>'.$rowList["address"].'</td>
+                <td>'.$address.'</td>
             </tr>
             <tr>
                 <td><label>Last logged in</label></td>
@@ -50,7 +55,7 @@ if (isset($_POST["id_users"])) {
                         (strpos($rowList["roles"], 'administrator') !== FALSE ? 'checked' : '') .' disabled>
                         <label class="form-check-label" for="view_role_administrator">Administrator</label>
                     </div>
-                    <br><small class="text-muted">('.$rowList["roles"].')</small>
+                    <br><small class="text-muted">('.$roles.')</small>
                 </td>
             </tr>';
     }

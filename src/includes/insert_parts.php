@@ -208,7 +208,20 @@ if(!empty($_POST)) {
         }
     } elseif (isset($_POST['uploadedFilePath']) && isset($_POST['uploadedFileName'])) {
         // Chunked upload - file is already on server
-        $fileTmpPath = $_POST['uploadedFilePath'];
+        $requestedFilePath = (string) $_POST['uploadedFilePath'];
+        $uploadBaseDir = realpath(sys_get_temp_dir() . '/allanacrusis_uploads');
+        $fileTmpPath = realpath($requestedFilePath);
+        $uploadBasePrefix = $uploadBaseDir !== FALSE ? $uploadBaseDir . DIRECTORY_SEPARATOR : '';
+        if ($uploadBaseDir === FALSE
+            || $fileTmpPath === FALSE
+            || !is_file($fileTmpPath)
+            || strncmp($fileTmpPath, $uploadBasePrefix, strlen($uploadBasePrefix)) !== 0) {
+            $errorMsg = "Invalid uploaded file path.";
+            ferror_log("Rejected uploaded file path: " . $requestedFilePath);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => $errorMsg]);
+            exit;
+        }
         $fileName = $_POST['uploadedFileName'];
         $fileSize = file_exists($fileTmpPath) ? filesize($fileTmpPath) : 0;
         $isChunkedUpload = true;

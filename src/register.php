@@ -78,7 +78,11 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     // Validate name
     if(isset($_POST['name'])){
         $name = mysqli_real_escape_string($f_link, $_POST['name']);
-        if(strlen(trim($name)) < 3) $name_err = "Your name must have at least 3 characters.";
+        if(strlen(trim($name)) < 3) {
+            $name_err = "Your name must have at least 3 characters.";
+        } elseif (preg_match('/[<>]/', $name)) {
+            $name_err = "Your name cannot contain < or >.";
+        }
     } else $name_err = "Please enter your name.";
 
     // Validate address

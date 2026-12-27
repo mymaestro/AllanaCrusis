@@ -60,23 +60,33 @@ class PHPdfer
             $pdf,
             $tempMetaFile
         ];
+        $errorFile = tempnam(sys_get_temp_dir(), 'phpdfer_err_');
+        if ($errorFile === false) {
+            $metaDataDirector->cleanup();
+            throw new Exception("Failed to create Ghost Script error log");
+        }
+
         $descriptors = [
             0 => ['pipe', 'r'],
             1 => ['pipe', 'w'],
-            2 => ['pipe', 'w']
+            2 => ['file', $errorFile, 'w']
         ];
         $process = proc_open($command, $descriptors, $pipes, null, null, ['bypass_shell' => true]);
         if (!is_resource($process)) {
+            unlink($errorFile);
             $metaDataDirector->cleanup();
             throw new Exception("Failed to start Ghost Script command");
         }
 
         fclose($pipes[0]);
         $commandOutput = stream_get_contents($pipes[1]);
-        $commandError = stream_get_contents($pipes[2]);
         fclose($pipes[1]);
-        fclose($pipes[2]);
         $commandStatus = proc_close($process);
+        $commandError = file_get_contents($errorFile);
+        unlink($errorFile);
+        if ($commandError === false) {
+            $commandError = '';
+        }
         $arCommandOutput = preg_split('/\R/', trim($commandOutput . "\n" . $commandError), -1, PREG_SPLIT_NO_EMPTY);
         
         // Clean up temporary file

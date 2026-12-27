@@ -40,7 +40,7 @@ if (!isset($_FILES['chunk']) || $_FILES['chunk']['error'] !== UPLOAD_ERR_OK) {
 }
 
 // Get parameters
-$fileName = basename($_POST['fileName']); // Sanitize filename
+$fileName = preg_replace('/[^a-zA-Z0-9_.-]/', '_', basename($_POST['fileName']));
 $chunkIndex = intval($_POST['chunkIndex']);
 $totalChunks = intval($_POST['totalChunks']);
 $uploadId = preg_replace('/[^a-zA-Z0-9_-]/', '', $_POST['uploadId']); // Sanitize upload ID

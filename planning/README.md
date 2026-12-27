@@ -11,3 +11,5 @@ documentation in `docs/`.
   options; no provider selected.
 - [Part distribution](part-distribution.md) — Drupal-first section access,
   with AllanaCrusis tokenized ZIP delivery as a fallback.
+- [Prepared statements](prepared-statements.md) — move the remaining 98
+  string-built queries to bound parameters, with snapshot tests and a lint guard.

@@ -81,8 +81,24 @@ if (isset($_GET['action'])) {
     // Only allow certain prefixes for security
     // Function to get required role for an action
     function getRequiredRole($action, $map) {
-        // Login is the only public action in these prefixes.
-        if ($action === 'fetch_login') {
+        // Read actions guests may use. Everything else under fetch_, select_,
+        // and search_ requires a signed-in user. Handlers still apply their
+        // own role checks (e.g. librarian-only fields and exports).
+        $publicActions = [
+            'fetch_login',
+            // Compositions and search
+            'fetch_compositions',
+            'select_compositions',
+            'select_composition_parts',
+            'search_compositions',
+            // Concerts, programs, and recordings
+            'select_concerts',
+            'fetch_playgrams',
+            'select_playgrams',
+            'fetch_recordings',
+            'select_recordings',
+        ];
+        if (in_array($action, $publicActions, true)) {
             return null;
         }
         if (strpos($action, 'fetch_') === 0

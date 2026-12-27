@@ -13,7 +13,6 @@ $urlMap = [
    '/enable_disable_manager' => 'enable_disable_manager.php',
    '/ensembles' => 'ensembles.php',
    '/genres' => 'genres.php',
-   '/HelloWorld' => 'HelloWorld.php',
    '/home' => 'home.php',
    '/instrumentsorderlist' => 'instrumentsorderlist.php',
    '/instruments' => 'instruments.php',
@@ -82,9 +81,14 @@ if (isset($_GET['action'])) {
     // Only allow certain prefixes for security
     // Function to get required role for an action
     function getRequiredRole($action, $map) {
-        // fetch_ and select_ actions are always allowed
-        if (strpos($action, 'fetch_') === 0 || strpos($action, 'select_') === 0) {
+        // Login is the only public action in these prefixes.
+        if ($action === 'fetch_login') {
             return null;
+        }
+        if (strpos($action, 'fetch_') === 0
+            || strpos($action, 'select_') === 0
+            || strpos($action, 'search_') === 0) {
+            return 'authenticated';
         }
         foreach ($map as $prefix => $role) {
             if (strpos($action, $prefix) === 0) {
@@ -96,7 +100,13 @@ if (isset($_GET['action'])) {
     if (preg_match('/^(admin_|fetch_|insert_|delete_|download_|search_|select_|update_|upload_)[a-zA-Z0-9_]+$/', $action)) {
         $requiredRole = getRequiredRole($action, $actionRoleMap);
         if ($requiredRole) {
-            if (!isset($_SESSION['roles']) || strpos($_SESSION['roles'], $requiredRole) === false) {
+            if ($requiredRole === 'authenticated') {
+                if (!isset($_SESSION['username'])) {
+                    http_response_code(401);
+                    echo "Authentication required.";
+                    exit;
+                }
+            } elseif (!isset($_SESSION['roles']) || strpos($_SESSION['roles'], $requiredRole) === false) {
                 http_response_code(403);
                 echo "Access denied.";
                 exit;

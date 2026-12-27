@@ -20,7 +20,7 @@ if(!empty($_POST)) {
         $sql = "UPDATE playgram_items
                 SET comp_order = " . $collation;
         $sql .= "
-        WHERE id_playgram_item = " . $id_playgram_item . ";";
+        WHERE id_playgram_item = " . intval($id_playgram_item) . ";";
         $message = "Data updated.";
         ferror_log("Running SQL: ". $sql, FERROR_LOG_WARN);
         if(mysqli_query($f_link, $sql) or die("Error: update query failed.")) {

@@ -395,3 +395,23 @@ function f_sendEmail($to, $subject, $message, $options = []) {
     ferror_log('Email sent context=' . $context . ' actor=' . $actor . ' to=' . $to . ' subject=' . $subject . ' from=' . $from . ' transport=mail', FERROR_LOG_INFO);
     return true;
 }
+/**
+ * Roles of the signed-in user (space-separated in the session), or [] for guests.
+ */
+function f_userRoles(): array {
+    if (!isset($_SESSION['username'])) {
+        return [];
+    }
+    return preg_split('/\s+/', (string) ($_SESSION['roles'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+}
+
+/** True when nobody is signed in. */
+function f_isGuest(): bool {
+    return !isset($_SESSION['username']);
+}
+
+/** True for librarians and administrators (people who maintain the library). */
+function f_canManageLibrary(): bool {
+    $roles = f_userRoles();
+    return in_array('librarian', $roles, true) || in_array('administrator', $roles, true);
+}

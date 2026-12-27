@@ -17,7 +17,7 @@ if(!empty($_POST)) {
     $performance_date = mysqli_real_escape_string($f_link, $_POST['performance_date']);
     $venue = mysqli_real_escape_string($f_link, $_POST['venue']);
     $conductor = mysqli_real_escape_string($f_link, $_POST['conductor']);
-    $id_concert = mysqli_real_escape_string($f_link, $_POST['id_concert']);
+    $id_concert = intval($_POST['id_concert']);
     $notes = mysqli_real_escape_string($f_link, $_POST['notes']);
     ferror_log("RUNNING insert_concerts.php with id_concert=". $id_concert . " at ". date("Y-m-d H:i:s", $timestamp));
 

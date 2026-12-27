@@ -5,7 +5,7 @@ ferror_log("Running select_recordings.php with POST ". print_r($_POST, true));
 if (isset($_POST["id_recording"])) {
     $output = "";
     $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-    $id_recording = mysqli_real_escape_string($f_link, $_POST["id_recording"]);
+    $id_recording = intval($_POST["id_recording"]);
     $sql = "SELECT * FROM recordings WHERE id_recording = $id_recording";
 
     $sql = "SELECT
@@ -27,6 +27,7 @@ if (isset($_POST["id_recording"])) {
     LEFT JOIN compositions c ON r.catalog_number = c.catalog_number
     LEFT JOIN concerts con   ON r.id_concert = con.id_concert
     WHERE r.id_recording = $id_recording
+    " . (f_isGuest() ? "AND r.enabled = 1" : "") . "
     ORDER BY con.performance_date DESC, r.id_recording; ";
 
     ferror_log("Getting details for recording with ID: ".$id_recording);

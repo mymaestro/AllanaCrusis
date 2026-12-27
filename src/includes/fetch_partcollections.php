@@ -32,8 +32,8 @@ if(isset($_POST["catalog_number_key"])) {
         $sql_related = "SELECT pc.*, i.name as instrument_name
                        FROM part_collections pc
                        LEFT JOIN instruments i ON i.id_instrument = pc.id_instrument_key
-                       WHERE pc.catalog_number_key = '".$_POST["catalog_number_key"]."'
-                         AND pc.id_part_type_key = '".$_POST["id_part_type_key"]."'
+                       WHERE pc.catalog_number_key = '".mysqli_real_escape_string($f_link, $_POST["catalog_number_key"])."'
+                         AND pc.id_part_type_key = ".intval($_POST["id_part_type_key"])."
                        ORDER BY i.collation";
         
         $res_related = mysqli_query($f_link, $sql_related);

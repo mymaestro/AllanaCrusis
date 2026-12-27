@@ -8,6 +8,14 @@ ferror_log(print_r($_POST, true));
 
 $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
+// The id_recording / catalog_number / id_concert branches feed the librarian edit form
+if ((isset($_POST["id_recording"]) || isset($_POST["catalog_number"]) || isset($_POST["id_concert"]))
+    && !f_canManageLibrary()) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Not authorized']);
+    exit;
+}
+
 if(isset($_POST["id_recording"])) {  // EDIT
     // Fetch a specific recording for editing
     $id_recording = mysqli_real_escape_string($f_link, $_POST['id_recording']);
@@ -121,6 +129,7 @@ if(isset($_POST["id_recording"])) {  // EDIT
     FROM recordings r
     LEFT JOIN compositions c ON r.catalog_number = c.catalog_number
     LEFT JOIN concerts con   ON r.id_concert = con.id_concert
+    " . (f_isGuest() ? "WHERE r.enabled = 1" : "") . "
     ORDER BY con.performance_date DESC, r.id_recording; ";
 
     $res = mysqli_query($f_link, $sql) or die('Error: ' . mysqli_error($f_link));

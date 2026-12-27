@@ -27,7 +27,7 @@ if(!empty($_POST)) {
         description = '$description',
         link = '$link',
         enabled = '$enabled'
-        WHERE id_ensemble='".$_POST["id_ensemble_hold"]."'";
+        WHERE id_ensemble='".mysqli_real_escape_string($f_link, $_POST["id_ensemble_hold"])."'";
         $message = "Ensemble $name updated";
     } elseif($_POST["update"] == "add") {
         $sql = "

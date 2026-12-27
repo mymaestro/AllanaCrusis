@@ -35,7 +35,7 @@ if(!empty($_POST)) {
         default_instrument = '$default_instrument',
         is_part_collection = $is_part_collection,
         enabled = $enabled
-        WHERE id_part_type='".$_POST["id_part_type"]."'";
+        WHERE id_part_type=".intval($_POST["id_part_type"]);
         $message = 'Data Updated';
     } elseif($_POST["update"] == "add") {
         $sql = "

@@ -9,7 +9,7 @@ if (isset($_POST["id_playgram"])) {
 
     $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
-    $id_playgram = mysqli_real_escape_string($f_link, $_POST["id_playgram"]);
+    $id_playgram = intval($_POST["id_playgram"]);
 
     $sql = "SELECT
         p.id_playgram 'Playgram ID',
@@ -31,14 +31,18 @@ if (isset($_POST["id_playgram"])) {
         playgrams p
         LEFT JOIN playgram_items pi ON p.id_playgram = pi.id_playgram
         LEFT JOIN compositions c ON pi.catalog_number = c.catalog_number
+            " . (f_isGuest() ? "AND c.enabled = 1" : "") . "
     WHERE
         p.id_playgram = $id_playgram
+        " . (f_isGuest() ? "AND p.enabled = 1" : "") . "
     GROUP BY
         p.id_playgram;";
 
     ferror_log("Getting details for playgram with ID: ".$id_playgram);
+    $found = false;
     if ($res = mysqli_query($f_link, $sql)) {
         ferror_log("1 Returned rows: " . mysqli_num_rows($res));
+        $found = mysqli_num_rows($res) > 0;
         $col = 0;
         while ($fieldinfo = mysqli_fetch_field($res)) {
             $fields[$col] =  $fieldinfo -> name;
@@ -58,11 +62,13 @@ if (isset($_POST["id_playgram"])) {
     FROM
         playgram_items pi
     JOIN compositions c ON pi.catalog_number = c.catalog_number
+    JOIN playgrams p ON p.id_playgram = pi.id_playgram
     WHERE
-    pi.id_playgram = $id_playgram 
+    pi.id_playgram = $id_playgram
+    " . (f_isGuest() ? "AND c.enabled = 1 AND p.enabled = 1" : "") . "
     ORDER BY pi.comp_order; ";
     ferror_log("Getting duration information for playgram with ID: ".$id_playgram);
-    if ($res = mysqli_query($f_link, $sql)) {
+    if ($found && $res = mysqli_query($f_link, $sql)) {
         ferror_log("2 Returned rows: " . mysqli_num_rows($res));
         $col = 0;
         while ($fieldinfo = mysqli_fetch_field($res)) {
@@ -75,7 +81,7 @@ if (isset($_POST["id_playgram"])) {
                 $output .= '<td id="'.$fields[$row].'-data">'. $rowList[$row] . '</td></tr>';
             }
         }
-    } else {
+    } elseif ($found) {
         ferror_log("Something went wrong with " . trim(preg_replace('/\s+/', ' ', $sql)), FERROR_LOG_WARN);
         }
 

@@ -19,7 +19,7 @@ if(!empty($_POST)) {
         $sql = "UPDATE part_types
                 SET collation = " . $collation;
         $sql .= "
-        WHERE id_part_type = " . $id_part_type . ";";
+        WHERE id_part_type = " . intval($id_part_type) . ";";
         $message = "Data updated.";
         ferror_log("Running SQL: ". $sql, FERROR_LOG_WARN);
         if(mysqli_query($f_link, $sql) or die("Error: update query failed.")) {

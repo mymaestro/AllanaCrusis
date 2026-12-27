@@ -7,7 +7,7 @@ require_once(__DIR__ . "/functions.php");
 ferror_log("Running delete_parts.php with id=". $_POST["catalog_number"] . ":" . $_POST["id_part_type"]);
 $f_link = f_sqlConnect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 if (isset($_POST['catalog_number'])) $catalog_number = mysqli_real_escape_string($f_link, $_POST['catalog_number']);
-if (isset($_POST['id_part_type'])) $id_part_type = mysqli_real_escape_string($f_link, $_POST['id_part_type']);
+if (isset($_POST['id_part_type'])) $id_part_type = intval($_POST['id_part_type']);
 
 if(isset($id_part_type) && (isset($catalog_number))) {
     // Clean up instruments in part_collections for this part

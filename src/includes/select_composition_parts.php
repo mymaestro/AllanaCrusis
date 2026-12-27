@@ -22,7 +22,8 @@ if (isset($_POST["catalog_number"])) {
             ON     t.id_part_type = p.id_part_type
             JOIN   paper_sizes z
             ON     p.paper_size = z.id_paper_size
-            WHERE  p.catalog_number = '".$catalog_number."'
+            WHERE  p.catalog_number = '".$catalog_number."'"
+            . (f_isGuest() ? " AND c.enabled = 1" : "") . "
             ORDER BY t.collation;";
     ferror_log("Getting details for parts of composition with catalog number: ".$catalog_number);
     $output = '<div class="modal-header">';
@@ -70,8 +71,8 @@ if (isset($_POST["catalog_number"])) {
     </div><!-- modal body -->
 <div class="modal-footer">
 <form action="/parts" method="POST">
-    <input type="hidden" name="catalog_number" value="'.$_POST["catalog_number"].'"/>
-    <input type="submit" name="parts_button" value="Edit parts" class="btn btn-info">
+    <input type="hidden" name="catalog_number" value="'.htmlspecialchars($_POST["catalog_number"]).'"/>
+    '.(f_canManageLibrary() ? '<input type="submit" name="parts_button" value="Edit parts" class="btn btn-info">' : '').'
     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
 </form>
 </div><!-- modal-footer -->

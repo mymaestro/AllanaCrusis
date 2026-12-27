@@ -13,7 +13,7 @@ if(!empty($_POST)) {
 
     $insert_mode = $_POST["update"]; // Either "add" or "update
     $enabled = ((isset($_POST["enabled"])) ? 1 : 0);
-    $id_playgram = mysqli_real_escape_string($f_link, $_POST['id_playgram']);
+    $id_playgram = intval($_POST['id_playgram']);
     $name = mysqli_real_escape_string($f_link, $_POST['name']);
     $performance_date = mysqli_real_escape_string($f_link, $_POST['performance_date']);
     $description = mysqli_real_escape_string($f_link, $_POST['description']);

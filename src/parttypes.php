@@ -35,7 +35,7 @@
             </div>
         </div><!-- right button -->
         <div id="part_type_table">
-            <p class="text-center">Loading part types...</p>
+            <p class="text-center">Login to view part types...</p>
         </div><!-- part_type_table -->
         <div id="dataModal" class="modal"><!-- view data -->
             <div class="modal-dialog modal-lg">

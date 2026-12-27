@@ -34,7 +34,7 @@
             </div>
         </div><!-- right button -->
         <div id="instrument_table">
-            Loading instruments...
+            <p class="text-center">Login to view instruments...</p>
         </div><!-- instrument_table -->
         <div id="dataModal" class="modal"><!-- view data -->
             <div class="modal-dialog modal-lg">

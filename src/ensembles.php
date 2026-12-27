@@ -33,7 +33,7 @@
             </div>
         </div><!-- right button -->
         <div id="ensemble_table">
-            <p class="text-center">Loading ensembles...</p>
+            <p class="text-center">Login to view ensembles...</p>
         </div><!-- ensemble_table -->
     <div id="dataModal" class="modal"><!-- view data -->
         <div class="modal-dialog modal-lg">
